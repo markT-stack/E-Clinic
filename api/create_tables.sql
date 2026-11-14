@@ -4,9 +4,13 @@ USE eclinic;
 CREATE TABLE students (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
+    first_name VARCHAR(100) NULL,
+    last_name VARCHAR(100) NULL,
     student_id VARCHAR(50) UNIQUE NOT NULL,
     course VARCHAR(100),
-    section VARCHAR(50)
+    year_level TINYINT UNSIGNED NULL,
+    section VARCHAR(50),
+    `shift` ENUM('Day', 'Night') NULL
 );
 
 CREATE TABLE student_profiles (
@@ -25,7 +29,21 @@ CREATE TABLE users (
     password VARCHAR(255) NOT NULL, -- Store hashed passwords
     role ENUM('admin', 'student') NOT NULL,
     student_id VARCHAR(50),
+    must_change_password TINYINT(1) NOT NULL DEFAULT 0,
+    password_reset_expires_at DATETIME NULL,
     FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE SET NULL
+);
+
+CREATE TABLE password_reset_audit (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    admin_user_id INT NULL,
+    student_user_id INT NULL,
+    student_id VARCHAR(50) NOT NULL,
+    reset_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    expires_at DATETIME NOT NULL,
+    INDEX idx_password_reset_student (student_id, reset_at),
+    FOREIGN KEY (admin_user_id) REFERENCES users(id) ON DELETE SET NULL,
+    FOREIGN KEY (student_user_id) REFERENCES users(id) ON DELETE SET NULL
 );
 
 CREATE TABLE appointments (
@@ -55,6 +73,19 @@ CREATE TABLE queries (
     FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS query_messages (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    query_id INT NOT NULL,
+    sender_role ENUM('admin', 'student') NOT NULL,
+    sender_name VARCHAR(255) NOT NULL,
+    message TEXT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    legacy_key ENUM('question', 'response') NULL,
+    UNIQUE KEY unique_legacy_message (query_id, legacy_key),
+    INDEX idx_query_messages_thread (query_id, id),
+    FOREIGN KEY (query_id) REFERENCES queries(id) ON DELETE CASCADE
+);
+
 -- Insert default admin user (password: admin1232026 hashed)
 INSERT INTO users (username, password, role) VALUES ('admin', '$2y$10$Li7MeQmdGV9/kVuzzVb03ua.sCG1ULxDaxKJ0bJIT/wvqJG26VWjK', 'admin');
 
@@ -62,4 +93,5 @@ INSERT INTO users (username, password, role) VALUES ('admin', '$2y$10$Li7MeQmdGV
 INSERT INTO students (name, student_id, course, section) VALUES
 ('Earl Jasper Moniño', '8240425', 'BSIT', '2A'),
 ('Mark Francis Tumlad', '8241067', 'BSIT', '2A'),
-('Trisha Bacia', '8240002', 'BSIT', '2A');
+('Trisha Bacia', '8240002', 'BSIT', '2A'),
+('Reigner Pepito', '8240820', 'BSIT', '3A');

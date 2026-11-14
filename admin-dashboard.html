@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard - CTU E-Clinic</title>
-    <link rel="stylesheet" href="style.css?v=pro-dashboard-3" />
+    <link rel="stylesheet" href="style.css?v=sidebar-icons-2" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
 </head>
 <body>
     <div class="dashboard">
@@ -15,11 +16,12 @@
         </div>
 
         <ul class="menu">
-          <li><a href="#dashboard" data-nav="DB">Dashboard</a></li>
-          <li><a href="#students" data-nav="ST">Students Log</a></li>
-          <li><a href="#appointments" data-nav="AP">Appointments</a></li>
-          <li><a href="#queries" data-nav="QA">Student Queries</a></li>
-          <li class="logout-item"><a href="javascript:void(0)" id="logoutLink">Logout</a></li>
+          <li><a href="#dashboard"><span class="menu-icon" aria-hidden="true"><i class="fa-solid fa-gauge-high"></i></span><span>Dashboard</span></a></li>
+          <li><a href="#students"><span class="menu-icon" aria-hidden="true"><i class="fa-solid fa-users"></i></span><span>Students Log</span></a></li>
+          <li><a href="#appointments"><span class="menu-icon" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></span><span>Appointments</span></a></li>
+          <li><a href="#queries"><span class="menu-icon" aria-hidden="true"><i class="fa-solid fa-comments"></i></span><span>Student Queries</span></a></li>
+          <li><a href="#password-resets"><span class="menu-icon" aria-hidden="true"><i class="fa-solid fa-key"></i></span><span>Password Resets</span></a></li>
+          <li class="logout-item"><a href="javascript:void(0)" id="logoutLink"><span class="menu-icon" aria-hidden="true"><i class="fa-solid fa-right-from-bracket"></i></span><span>Logout</span></a></li>
         </ul>
       </aside>
 
@@ -107,21 +109,79 @@
           </div>
 
           <div class="student-form">
-            <input type="text" id="name" placeholder="Student Name" />
-            <input type="text" id="idNumber" placeholder="Student ID" />
-            <input type="text" id="course" placeholder="Course" />
-            <input type="text" id="section" placeholder="Section" />
-            <button onclick="addStudent()">Add Student</button>
-            <button onclick="updateStudent()" style="display:none">Update Student</button>
+            <div class="form-group">
+              <label for="studentFirstName"><i class="fas fa-user" aria-hidden="true"></i> First Name</label>
+              <input type="text" id="studentFirstName" maxlength="100" autocomplete="given-name" placeholder="Enter first name" required />
+            </div>
+            <div class="form-group">
+              <label for="studentLastName"><i class="fas fa-user" aria-hidden="true"></i> Last Name</label>
+              <input type="text" id="studentLastName" maxlength="100" autocomplete="family-name" placeholder="Enter last name" required />
+            </div>
+            <div class="form-group">
+              <label for="idNumber"><i class="fas fa-id-card" aria-hidden="true"></i> Student ID</label>
+              <input type="text" id="idNumber" maxlength="50" autocomplete="off" placeholder="Enter student ID" required />
+            </div>
+            <div class="form-group">
+              <label for="course"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Program</label>
+              <select id="course" required>
+                <option value="">Select program</option>
+                <option value="BEED">BEED - Bachelor of Elementary Education</option>
+                <option value="BIT-Automotive">BIT-Automotive - Bachelor of Industrial Technology major in Automotive Technology</option>
+                <option value="BIT-Computer">BIT-Computer - Bachelor of Industrial Technology major in Computer Technology</option>
+                <option value="BIT-Electronics">BIT-Electronics - Bachelor of Industrial Technology major in Electronics Technology</option>
+                <option value="BSED-Mathematics">BSED-Mathematics - Bachelor of Secondary Education major in Mathematics</option>
+                <option value="BSFI">BSFI - Bachelor of Science in Fisheries</option>
+                <option value="BSHM">BSHM - Bachelor of Science in Hospitality Management</option>
+                <option value="BSIE">BSIE - Bachelor of Science in Industrial Engineering</option>
+                <option value="BSIT">BSIT - Bachelor of Science in Information Technology</option>
+                <option value="BTLEd-HE">BTLEd-HE - Bachelor of Technology and Livelihood Education major in Home Economics</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="yearLevel"><i class="fas fa-calendar-alt" aria-hidden="true"></i> Year Level</label>
+              <select id="yearLevel" required>
+                <option value="">Select year level</option>
+                <option value="1">1st Year</option>
+                <option value="2">2nd Year</option>
+                <option value="3">3rd Year</option>
+                <option value="4">4th Year</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="section"><i class="fas fa-layer-group" aria-hidden="true"></i> Section / Block</label>
+              <select id="section" required>
+                <option value="">Select section or block</option>
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C">C</option>
+                <option value="D">D</option>
+                <option value="E">E</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="shift"><i class="fas fa-clock" aria-hidden="true"></i> Class Shift</label>
+              <select id="shift" required>
+                <option value="">Select class shift</option>
+                <option value="Day">Day</option>
+                <option value="Night">Night</option>
+              </select>
+            </div>
+            <div class="student-form-actions">
+              <button type="button" onclick="addStudent()">Add Student</button>
+              <button type="button" onclick="updateStudent()" style="display:none">Update Student</button>
+            </div>
           </div>
 
-          <table class="table">
+          <table class="table student-log-table">
             <thead>
               <tr>
-                <th>Name</th>
-                <th>ID</th>
-                <th>Course</th>
-                <th>Section</th>
+                <th>First Name</th>
+                <th>Last Name</th>
+                <th>Student ID</th>
+                <th>Program</th>
+                <th>Year Level</th>
+                <th>Section / Block</th>
+                <th>Shift</th>
                 <th>Contact</th>
                 <th>Email</th>
                 <th>Actions</th>
@@ -183,11 +243,63 @@
               <tbody id="queriesTableBody"></tbody>
             </table>
           </div>
+          <div class="chat-update-note">Conversation messages refresh automatically while this panel is open.</div>
+          <div class="query-chat-panel" id="queryChatPanel" hidden aria-labelledby="queryChatTitle">
+            <div class="query-chat-header">
+              <div>
+                <h3 id="queryChatTitle">Student conversation</h3>
+                <p id="queryChatSubtitle">Reply to the student who submitted this query.</p>
+              </div>
+              <button type="button" class="query-chat-close" onclick="closeQueryChat()">Close chat</button>
+            </div>
+            <div class="query-chat-status" id="queryChatStatus" role="status"></div>
+            <div class="query-chat-messages" id="queryChatMessages" role="log" aria-live="polite" aria-relevant="additions"></div>
+            <form class="query-chat-form" onsubmit="sendQueryMessage(event)">
+              <label class="visually-hidden" for="queryChatInput">Your message</label>
+              <textarea id="queryChatInput" rows="2" maxlength="4000" placeholder="Write a message..." required></textarea>
+              <button class="primary-action" type="submit">Send message</button>
+            </form>
+          </div>
+        </section>
+
+        <section id="password-resets">
+          <div class="section-header">
+            <div>
+              <span>Account Support</span>
+              <h1>Password Resets</h1>
+            </div>
+            <p>Verify the student's identity in person before generating a temporary password.</p>
+          </div>
+
+          <div class="password-reset-panel">
+            <h3>Find a student account</h3>
+            <p>Search by student name or ID. The temporary password is shown once, expires after 24 hours, and must be changed at the student's next login.</p>
+            <form id="passwordResetSearchForm" class="password-reset-search-form" onsubmit="searchPasswordResetAccounts(event)">
+              <label for="passwordResetSearch">Student name or ID</label>
+              <div>
+                <input type="search" id="passwordResetSearch" maxlength="100" autocomplete="off" placeholder="Enter at least 2 characters" required />
+                <button type="submit">Search</button>
+              </div>
+            </form>
+            <p id="passwordResetSearchStatus" class="password-reset-status" role="status"></p>
+            <div id="passwordResetResults"></div>
+          </div>
+
+          <div class="temporary-password-notice" id="temporaryPasswordNotice" hidden aria-live="polite">
+            <h3>Temporary password generated</h3>
+            <p>Give this password to the verified student privately. It will not be shown again after you dismiss this notice or leave the page.</p>
+            <code id="temporaryPasswordValue"></code>
+            <p class="temporary-password-expiry">Expires in 24 hours. The student must choose a new password at their next login.</p>
+            <div>
+              <button type="button" class="edit" onclick="copyTemporaryPassword()">Copy password</button>
+              <button type="button" class="delete" onclick="clearTemporaryPassword()">Dismiss</button>
+            </div>
+          </div>
         </section>
       </main>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="script-enhanced.js?v=3"></script>
+    <script src="script-enhanced.js?v=student-profile-2"></script>
 </body>
 </html>

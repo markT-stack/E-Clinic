@@ -8,7 +8,7 @@ A professional, feature-rich clinic management system built for Cebu Technologic
 
 1. Make sure the project folder is in XAMPP's `htdocs` directory (for this setup: `C:\xampp\htdocs\CTU-DB E-Clinic`).
 2. Start **Apache** and **MySQL** in the XAMPP Control Panel.
-3. Open phpMyAdmin at `http://localhost/phpmyadmin`, select **Import**, and import `create_tables.sql`. This creates the `eclinic` database and its tables.
+3. Open phpMyAdmin at `http://localhost/phpmyadmin`, select **Import**, and import `api/create_tables.sql`. This creates the `eclinic` database and its tables.
 4. Open the login page through Apache, for example `http://localhost/CTU-DB%20E-Clinic/login.html` (use the folder name you copied into `htdocs`).
 5. Sign in with an account stored in the MySQL `users` table.
 
@@ -26,6 +26,29 @@ The AI assistant also requires a provider API key configured on the PHP server. 
 
 Follow the XAMPP steps above. `api/config.php` connects to host `localhost`, port `3306`, database `eclinic`, user `root`, and an empty password. If your MySQL settings differ, update those values in `api/config.php`.
 
+### Chat setup
+
+The student and clinic staff chat uses the existing query as a conversation and checks for new messages every four seconds while the chat panel is open. It uses the existing PHP/MySQL hosting and does not require WebSockets or a separate server.
+
+- New installations get the `query_messages` table from `api/create_tables.sql`.
+- For an existing `eclinic` database, import `api/migrate_query_messages.sql` once through phpMyAdmin. Existing query messages and responses are shown in the chat when the conversation is opened.
+- On free hosting, confirm PHP/MySQL are available and that the host allows the required requests. Polling pauses while the dashboard tab is hidden or the chat is closed.
+
+### Password recovery setup
+
+Password recovery is handled in person by clinic staff; it does not use email. Staff verify the student's identity, find the student in **Password Resets** on the admin dashboard, and generate a temporary password. It expires after 24 hours and the student must choose a new password at the next login. Students can also change their password while signed in from **Account Settings → Password & Security**.
+
+- New installations get the password-reset fields and audit table from `api/create_tables.sql`.
+- For an existing `eclinic` database, import `api/migrate_password_reset.sql` once through phpMyAdmin. It adds the required user columns and reset audit table. Back up the database first and do not run the one-time migration a second time.
+- Give temporary passwords to students privately. The admin screen only displays each generated password once.
+
+### Student signup and profile fields
+
+Signup collects the student's name and academic details from predefined program, year, section, and shift options. Students can later edit those details, along with their contact information, in **My Information**.
+
+- New installations get the student name, year-level, and shift fields from `api/create_tables.sql`.
+- For an existing `eclinic` database, back it up and import `api/migrate_student_signup_fields.sql` once through phpMyAdmin. If the `students` table does not have a `section` column, also import `api/migrate_student_section.sql`; this repair migration is safe to re-import. Existing student accounts do not need to be recreated.
+
 ## 📋 Features
 
 ### For Administrators
@@ -33,6 +56,8 @@ Follow the XAMPP steps above. `api/config.php` connects to host `localhost`, por
 - Manage student profiles
 - Schedule and track appointments
 - Monitor student queries
+- Reset student passwords after in-person identity verification
+- Chat with students about their queries
 - View clinic activity logs
 - Weekly appointment trends chart
 
@@ -41,7 +66,7 @@ Follow the XAMPP steps above. `api/config.php` connects to host `localhost`, por
 - Schedule clinic appointments
 - View appointment history
 - Submit health-related queries
-- Track query responses
+- Chat with clinic personnel and track query status
 - Manage account settings
 
 ### Design Excellence
@@ -61,10 +86,12 @@ CTU-E-Clinic/
 ├── student-dashboard.html  # Student portal
 ├── style.css               # Professional styling
 ├── script-enhanced.js      # Enhanced JavaScript with notifications
-├── create_tables.sql       # Database schema
+├── api/create_tables.sql   # Database schema
 ├── XAMPP_SETUP.md          # Local XAMPP setup guide
 └── api/                    # Backend APIs
     ├── config.php
+    ├── query_messages.php  # Chat message API
+    ├── query_messages_helper.php # Legacy query-message migration helper
     ├── login.php
     ├── students.php
     ├── appointments.php
@@ -95,7 +122,7 @@ For detailed setup instructions, see `XAMPP_SETUP.md`
 ### Useful Resources
 - XAMPP setup: See XAMPP_SETUP.md
 - API Reference: Check api/ directory
-- Database Schema: See create_tables.sql
+- Database Schema: See api/create_tables.sql
 
 ## ✨ Latest Updates (v1.0.0)
 

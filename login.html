@@ -7,7 +7,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
-    <link rel="stylesheet" href="login.css" />
+    <link rel="stylesheet" href="login.css?v=student-signup-2" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
   </head>
   <body>
@@ -28,24 +28,59 @@
         <h2>CTU E-Clinic Login</h2>
 
         <div class="input-group">
-          <label>Username</label>
+          <label for="loginUsername"><i class="fas fa-user" aria-hidden="true"></i> Username or Student ID</label>
           <div class="input-wrapper">
-            <i class="fas fa-user input-icon"></i>
-            <input type="text" id="loginUsername" placeholder="Enter your username" required />
+            <i class="fas fa-user input-icon" aria-hidden="true"></i>
+            <input type="text" id="loginUsername" autocomplete="username" placeholder="Enter username or student ID" required />
           </div>
         </div>
 
         <div class="input-group">
-          <label>Password</label>
+          <label for="loginPassword"><i class="fas fa-lock" aria-hidden="true"></i> Password</label>
           <div class="input-wrapper">
-            <i class="fas fa-lock input-icon"></i>
-            <input type="password" id="loginPassword" placeholder="Enter your password" required />
+            <i class="fas fa-lock input-icon" aria-hidden="true"></i>
+            <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Enter your password" required />
           </div>
         </div>
 
         <button type="submit">Login</button>
         <p id="loginErrorMsg"></p>
-        <p class="forgot-link"><a href="#" onclick="alert('Forgot Password? Contact admin for reset.')">Forgot Password?</a></p>
+        <p class="forgot-link"><a href="#forgot-password-info" id="forgotPasswordLink" aria-expanded="false">Forgot Password?</a></p>
+        <p class="forgot-password-help" id="forgotPasswordInfo" hidden>
+          Visit the clinic with your student ID and ask an administrator for a password reset. Staff will verify your identity and give you a temporary password that must be changed at your next login.
+        </p>
+      </form>
+
+      <form class="login-form password-reset-form" id="passwordResetForm" style="display: none">
+        <h2 id="passwordResetTitle">Set a new password</h2>
+        <p id="passwordResetMessage" role="status">Your temporary password was accepted. Set a new password to continue.</p>
+        <div id="passwordResetFields">
+          <div class="input-group">
+            <label for="forcedNewPassword"><i class="fas fa-key" aria-hidden="true"></i> New Password</label>
+            <div class="input-wrapper">
+              <i class="fas fa-lock input-icon" aria-hidden="true"></i>
+              <input type="password" id="forcedNewPassword" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Choose a new password" required />
+            </div>
+            <div class="password-guidance" id="forcedPasswordGuidance" aria-live="polite">
+              <span data-password-count>0 / 8 characters (minimum 8)</span>
+              <span class="password-strength-label" data-password-strength>Enter a password</span>
+              <div class="password-strength-meter" role="meter" aria-label="New password strength" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
+                <span></span>
+              </div>
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="forcedConfirmPassword"><i class="fas fa-check-circle" aria-hidden="true"></i> Confirm New Password</label>
+            <div class="input-wrapper">
+              <i class="fas fa-lock input-icon" aria-hidden="true"></i>
+              <input type="password" id="forcedConfirmPassword" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Confirm your new password" required />
+            </div>
+            <span class="password-match" id="forcedPasswordMatch" role="status" aria-live="polite">Re-enter your new password to confirm it.</span>
+          </div>
+          <button type="submit">Update Password</button>
+        </div>
+        <p id="passwordResetError" role="status"></p>
+        <button type="button" class="password-reset-signout" id="passwordResetSignout">Sign out</button>
       </form>
 
       <!-- Sign Up Form -->
@@ -53,39 +88,124 @@
         <h2>CTU E-Clinic Sign Up</h2>
 
         <div class="input-group">
-          <label>Username</label>
+          <label for="signupFirstName"><i class="fas fa-user" aria-hidden="true"></i> First Name</label>
           <div class="input-wrapper">
-            <i class="fas fa-user input-icon"></i>
-            <input type="text" id="signupUsername" placeholder="Choose a username" required />
+            <i class="fas fa-user input-icon" aria-hidden="true"></i>
+            <input type="text" id="signupFirstName" maxlength="100" autocomplete="given-name" placeholder="Enter your first name" required />
           </div>
         </div>
 
         <div class="input-group">
-          <label>Student ID</label>
+          <label for="signupLastName"><i class="fas fa-user" aria-hidden="true"></i> Last Name</label>
           <div class="input-wrapper">
-            <i class="fas fa-id-card input-icon"></i>
-            <input type="text" id="signupStudentId" placeholder="Enter your student ID" required />
+            <i class="fas fa-user input-icon" aria-hidden="true"></i>
+            <input type="text" id="signupLastName" maxlength="100" autocomplete="family-name" placeholder="Enter your last name" required />
           </div>
         </div>
 
         <div class="input-group">
-          <label>Password</label>
+          <label for="signupUsername"><i class="fas fa-at" aria-hidden="true"></i> Username</label>
           <div class="input-wrapper">
-            <i class="fas fa-lock input-icon"></i>
-            <input type="password" id="signupPassword" placeholder="Create a password" required />
+            <i class="fas fa-user-tag input-icon" aria-hidden="true"></i>
+            <input type="text" id="signupUsername" maxlength="100" autocomplete="username" placeholder="Choose a username" required />
           </div>
         </div>
 
         <div class="input-group">
-          <label>Confirm Password</label>
+          <label for="signupStudentId"><i class="fas fa-id-card" aria-hidden="true"></i> Student ID</label>
           <div class="input-wrapper">
-            <i class="fas fa-lock input-icon"></i>
-            <input type="password" id="signupConfirmPassword" placeholder="Confirm your password" required />
+            <i class="fas fa-id-card input-icon" aria-hidden="true"></i>
+            <input type="text" id="signupStudentId" maxlength="50" autocomplete="off" placeholder="Enter your student ID" required />
           </div>
+        </div>
+
+        <div class="input-group">
+          <label for="signupProgram"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Program</label>
+          <div class="input-wrapper">
+            <i class="fas fa-graduation-cap input-icon" aria-hidden="true"></i>
+            <select id="signupProgram" required>
+              <option value="">Select your program</option>
+              <option value="BEED">BEED - Bachelor of Elementary Education</option>
+              <option value="BIT-Automotive">BIT-Automotive - Bachelor of Industrial Technology major in Automotive Technology</option>
+              <option value="BIT-Computer">BIT-Computer - Bachelor of Industrial Technology major in Computer Technology</option>
+              <option value="BIT-Electronics">BIT-Electronics - Bachelor of Industrial Technology major in Electronics Technology</option>
+              <option value="BSED-Mathematics">BSED-Mathematics - Bachelor of Secondary Education major in Mathematics</option>
+              <option value="BSFI">BSFI - Bachelor of Science in Fisheries</option>
+              <option value="BSHM">BSHM - Bachelor of Science in Hospitality Management</option>
+              <option value="BSIE">BSIE - Bachelor of Science in Industrial Engineering</option>
+              <option value="BSIT">BSIT - Bachelor of Science in Information Technology</option>
+              <option value="BTLEd-HE">BTLEd-HE - Bachelor of Technology and Livelihood Education major in Home Economics</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="signupYearLevel"><i class="fas fa-calendar-alt" aria-hidden="true"></i> Year Level</label>
+          <div class="input-wrapper">
+            <i class="fas fa-calendar-alt input-icon" aria-hidden="true"></i>
+            <select id="signupYearLevel" required>
+              <option value="">Select year level</option>
+              <option value="1">1st Year</option>
+              <option value="2">2nd Year</option>
+              <option value="3">3rd Year</option>
+              <option value="4">4th Year</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="signupSection"><i class="fas fa-layer-group" aria-hidden="true"></i> Section / Block</label>
+          <div class="input-wrapper">
+            <i class="fas fa-layer-group input-icon" aria-hidden="true"></i>
+            <select id="signupSection" required>
+              <option value="">Select section or block</option>
+              <option value="A">A</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+              <option value="D">D</option>
+              <option value="E">E</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="signupShift"><i class="fas fa-clock" aria-hidden="true"></i> Class Shift</label>
+          <div class="input-wrapper">
+            <i class="fas fa-clock input-icon" aria-hidden="true"></i>
+            <select id="signupShift" required>
+              <option value="">Select class shift</option>
+              <option value="Day">Day</option>
+              <option value="Night">Night</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="signupPassword"><i class="fas fa-key" aria-hidden="true"></i> Password</label>
+          <div class="input-wrapper">
+            <i class="fas fa-lock input-icon" aria-hidden="true"></i>
+            <input type="password" id="signupPassword" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Create a password" required />
+          </div>
+          <div class="password-guidance" id="signupPasswordGuidance" aria-live="polite">
+            <span data-password-count>0 / 8 characters (minimum 8)</span>
+            <span class="password-strength-label" data-password-strength>Enter a password</span>
+            <div class="password-strength-meter" role="meter" aria-label="Password strength" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
+              <span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="signupConfirmPassword"><i class="fas fa-check-circle" aria-hidden="true"></i> Confirm Password</label>
+          <div class="input-wrapper">
+            <i class="fas fa-lock input-icon" aria-hidden="true"></i>
+            <input type="password" id="signupConfirmPassword" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Confirm your password" required />
+          </div>
+          <span class="password-match" id="signupPasswordMatch" role="status" aria-live="polite">Re-enter your password to confirm it.</span>
         </div>
 
         <button type="submit">Sign Up</button>
-        <p id="signupErrorMsg"></p>
+        <p id="signupErrorMsg" role="status"></p>
       </form>
       </div>
 
@@ -94,13 +214,60 @@
       </footer>
     </div>
 
+    <script src="password-ui.js?v=student-signup-1"></script>
     <script>
       const loginTab = document.getElementById("loginTab");
       const signupTab = document.getElementById("signupTab");
       const loginForm = document.getElementById("loginForm");
       const signupForm = document.getElementById("signupForm");
+      const passwordResetForm = document.getElementById("passwordResetForm");
+      const loginWrapper = document.querySelector(".login-wrapper");
+
+      bindPasswordStrength("signupPassword", "signupPasswordGuidance");
+      bindPasswordMatch("signupPassword", "signupConfirmPassword", "signupPasswordMatch");
+      bindPasswordStrength("forcedNewPassword", "forcedPasswordGuidance");
+      bindPasswordMatch("forcedNewPassword", "forcedConfirmPassword", "forcedPasswordMatch");
+
+      function showPasswordResetForm(message) {
+        loginWrapper.classList.remove("signup-mode");
+        document.querySelector(".tab-buttons").style.display = "none";
+        loginForm.style.display = "none";
+        signupForm.style.display = "none";
+        passwordResetForm.style.display = "block";
+        document.getElementById("passwordResetMessage").textContent = message;
+
+        const resetExpired = sessionStorage.getItem("passwordChangeExpired") === "true";
+        document.getElementById("passwordResetFields").style.display = resetExpired ? "none" : "block";
+        document.getElementById("passwordResetSignout").focus();
+        if (!resetExpired) document.getElementById("forcedNewPassword").focus();
+      }
+
+      if (sessionStorage.getItem("passwordChangeRequired") === "true") {
+        showPasswordResetForm(
+          sessionStorage.getItem("passwordChangeExpired") === "true"
+            ? "Your temporary password has expired. Contact the clinic to request another reset."
+            : "Your temporary password was accepted. Set a new password to continue."
+        );
+      }
+
+      document.getElementById("forgotPasswordLink").addEventListener("click", (event) => {
+        event.preventDefault();
+        const help = document.getElementById("forgotPasswordInfo");
+        help.hidden = !help.hidden;
+        event.currentTarget.setAttribute("aria-expanded", String(!help.hidden));
+      });
+
+      document.getElementById("passwordResetSignout").addEventListener("click", async () => {
+        try {
+          await fetch("api/logout.php", { credentials: "same-origin" });
+        } finally {
+          sessionStorage.clear();
+          window.location.replace("login.html");
+        }
+      });
 
       loginTab.addEventListener("click", () => {
+        loginWrapper.classList.remove("signup-mode");
         loginForm.style.display = "block";
         signupForm.style.display = "none";
         loginTab.classList.add("active");
@@ -108,8 +275,9 @@
       });
 
       signupTab.addEventListener("click", () => {
+        loginWrapper.classList.add("signup-mode");
         loginForm.style.display = "none";
-        signupForm.style.display = "block";
+        signupForm.style.display = "grid";
         signupTab.classList.add("active");
         loginTab.classList.remove("active");
       });
@@ -144,9 +312,17 @@
           });
           if (result.success) {
             sessionStorage.setItem("isLoggedIn", "true");
-            sessionStorage.setItem("currentUser", username);
+            sessionStorage.setItem("currentUser", result.username || username);
             sessionStorage.setItem("role", result.role);
             sessionStorage.setItem("studentId", result.student_id || '');
+            if (result.must_change_password) {
+              sessionStorage.setItem("passwordChangeRequired", "true");
+              sessionStorage.removeItem("passwordChangeExpired");
+              showPasswordResetForm("Your temporary password was accepted. Set a new password to continue.");
+              return;
+            }
+            sessionStorage.removeItem("passwordChangeRequired");
+            sessionStorage.removeItem("passwordChangeExpired");
             // Redirect based on user role
             const redirectUrl = result.role === 'admin'
               ? "admin-dashboard.html?fresh=pro-dashboard-3"
@@ -164,22 +340,84 @@
         }
       });
 
+      passwordResetForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const newPassword = document.getElementById("forcedNewPassword").value;
+        const confirmPassword = document.getElementById("forcedConfirmPassword").value;
+        const errorMessage = document.getElementById("passwordResetError");
+
+        if (newPassword.length < 8 || new TextEncoder().encode(newPassword).length > 72) {
+          errorMessage.textContent = "Password must be 8 to 72 characters.";
+          return;
+        }
+        if (newPassword !== confirmPassword) {
+          errorMessage.textContent = "Passwords do not match.";
+          return;
+        }
+
+        const submitButton = passwordResetForm.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
+        submitButton.textContent = "Updating…";
+        try {
+          const response = await fetch("api/password.php", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "change", new_password: newPassword, confirm_password: confirmPassword })
+          });
+          const result = await response.json();
+          if (!response.ok || !result.success) {
+            if (result.reset_expired) {
+              sessionStorage.setItem("passwordChangeExpired", "true");
+              showPasswordResetForm(result.message);
+            } else {
+              errorMessage.textContent = result.message || "Unable to update password.";
+            }
+            return;
+          }
+
+          sessionStorage.removeItem("passwordChangeRequired");
+          sessionStorage.removeItem("passwordChangeExpired");
+          const redirectUrl = sessionStorage.getItem("role") === "admin"
+            ? "admin-dashboard.html"
+            : "student-dashboard.html";
+          window.location.replace(redirectUrl);
+        } catch (error) {
+          errorMessage.textContent = "Error: " + error.message;
+        } finally {
+          submitButton.disabled = false;
+          submitButton.textContent = "Update Password";
+        }
+      });
+
       signupForm.addEventListener("submit", async (e) => {
         e.preventDefault();
+        const firstName = document.getElementById("signupFirstName").value.trim();
+        const lastName = document.getElementById("signupLastName").value.trim();
         const username = document.getElementById("signupUsername").value.trim();
         const studentId = document.getElementById("signupStudentId").value.trim();
+        const program = document.getElementById("signupProgram").value;
+        const yearLevel = document.getElementById("signupYearLevel").value;
+        const section = document.getElementById("signupSection").value;
+        const shift = document.getElementById("signupShift").value;
         const password = document.getElementById("signupPassword").value;
         const confirmPassword = document.getElementById("signupConfirmPassword").value;
         const signupErrorMsg = document.getElementById("signupErrorMsg");
 
-        if (!username || !studentId || !password || !confirmPassword) {
-          signupErrorMsg.textContent = "Please fill out all fields.";
+        if (!firstName || !lastName || !username || !studentId || !program || !yearLevel || !section || !shift || !password || !confirmPassword) {
+          signupErrorMsg.textContent = "Please complete all signup fields.";
+          signupErrorMsg.style.color = "red";
+          return;
+        }
+
+        if (password.length < 8 || new TextEncoder().encode(password).length > 72) {
+          signupErrorMsg.textContent = "Password must be at least 8 characters and no more than 72 bytes.";
           signupErrorMsg.style.color = "red";
           return;
         }
 
         if (password !== confirmPassword) {
-          signupErrorMsg.textContent = "Passwords do not match";
+          signupErrorMsg.textContent = "Passwords do not match.";
           signupErrorMsg.style.color = "red";
           return;
         }
@@ -195,7 +433,7 @@
           const response = await fetch(signupUrl.href, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ username, studentId, password })
+            body: JSON.stringify({ firstName, lastName, username, studentId, program, yearLevel, section, shift, password, confirmPassword })
           });
           const result = await response.json().catch(() => {
             throw new Error('The signup API did not return JSON. Start Apache and MySQL in XAMPP, then open this page through http://localhost.');

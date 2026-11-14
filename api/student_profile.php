@@ -1,6 +1,9 @@
 <?php
 require 'config.php'; // sets session cookie options
 session_start();
+require_once __DIR__ . '/auth_helpers.php';
+require_once __DIR__ . '/student_options.php';
+requirePasswordChangeComplete($pdo);
 
 header('Content-Type: application/json');
 
@@ -103,35 +106,76 @@ if ($method === 'PUT') {
     }
 
     $data = json_decode(file_get_contents('php://input'), true);
-    if (!$data) {
+    if (!is_array($data)) {
         http_response_code(400);
         echo json_encode(['error' => 'Invalid JSON data', 'message' => 'Invalid JSON data']);
         exit;
     }
 
-    $name              = trim($data['fullName']          ?? '');
-    $course            = trim($data['course']            ?? '');
-    $section           = trim($data['section']           ?? '');
-    $contactNumber     = trim($data['contactNumber']     ?? '');
-    $emailAddress      = trim($data['emailAddress']      ?? '');
-    $allergies         = trim($data['allergies']         ?? '');
-    $medications       = trim($data['medications']       ?? '');
-    $medicalConditions = trim($data['medicalConditions'] ?? '');
+    $firstName = isset($data['firstName']) && is_string($data['firstName']) ? trim($data['firstName']) : '';
+    $lastName = isset($data['lastName']) && is_string($data['lastName']) ? trim($data['lastName']) : '';
+    $program = isset($data['program']) && is_string($data['program']) ? $data['program'] : '';
+    $yearLevel = isset($data['yearLevel']) && is_string($data['yearLevel']) ? $data['yearLevel'] : '';
+    $section = isset($data['section']) && is_string($data['section']) ? $data['section'] : '';
+    $shift = isset($data['shift']) && is_string($data['shift']) ? $data['shift'] : '';
+    $contactNumber = isset($data['contactNumber']) && is_string($data['contactNumber'])
+        ? trim($data['contactNumber'])
+        : '';
+    $emailAddress = isset($data['emailAddress']) && is_string($data['emailAddress'])
+        ? trim($data['emailAddress'])
+        : '';
+    $allergies = isset($data['allergies']) && is_string($data['allergies'])
+        ? trim($data['allergies'])
+        : '';
+    $medications = isset($data['medications']) && is_string($data['medications'])
+        ? trim($data['medications'])
+        : '';
+    $medicalConditions = isset($data['medicalConditions']) && is_string($data['medicalConditions'])
+        ? trim($data['medicalConditions'])
+        : '';
 
-    if (!$name || !$course || !$section || !$contactNumber || !$emailAddress) {
+    if ($firstName === '' || $lastName === '' || $program === '' || $yearLevel === ''
+        || $section === '' || $shift === '' || $contactNumber === '' || $emailAddress === '') {
         http_response_code(400);
         echo json_encode([
             'error'   => 'Missing required profile fields',
-            'message' => 'Please fill in all required fields (name, course, section, contact, email)'
+            'message' => 'Please complete all required personal, program, and contact fields'
         ]);
         exit;
     }
+    if (strlen($firstName) > 100 || strlen($lastName) > 100 || strlen($contactNumber) > 50
+        || strlen($emailAddress) > 255) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Invalid profile fields', 'message' => 'One or more fields exceed the allowed length']);
+        exit;
+    }
+    if (!in_array($program, allowedStudentPrograms(), true)
+        || !in_array($yearLevel, allowedStudentYearLevels(), true)
+        || !in_array($section, allowedStudentSections(), true)
+        || !in_array($shift, allowedStudentShifts(), true)) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Invalid academic details', 'message' => 'Choose valid program and class options']);
+        exit;
+    }
+    if (!filter_var($emailAddress, FILTER_VALIDATE_EMAIL)) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Invalid email address', 'message' => 'Enter a valid email address']);
+        exit;
+    }
+
+    $fullName = $firstName . ' ' . $lastName;
+    $storedSection = $yearLevel . $section;
 
     try {
         $pdo->beginTransaction();
 
-        $pdo->prepare('UPDATE students SET name = ?, course = ?, section = ? WHERE student_id = ?')
-            ->execute([$name, $course, $section, $studentId]);
+        $pdo->prepare(
+            'UPDATE students
+             SET name = ?, first_name = ?, last_name = ?, course = ?, year_level = ?, section = ?, `shift` = ?
+             WHERE student_id = ?'
+        )->execute([
+            $fullName, $firstName, $lastName, $program, (int) $yearLevel, $storedSection, $shift, $studentId
+        ]);
 
         $stmt = $pdo->prepare('SELECT student_id FROM student_profiles WHERE student_id = ?');
         $stmt->execute([$studentId]);

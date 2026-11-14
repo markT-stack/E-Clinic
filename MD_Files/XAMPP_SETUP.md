@@ -27,8 +27,9 @@ CTU-E-Clinic/
 ├── landing.css               # Landing page styling
 ├── style.css                 # Dashboard styling (professional design)
 ├── script-enhanced.js        # Enhanced JavaScript (notifications, validation)
-├── create_tables.sql         # Database table creation script
 └── api/
+    ├── create_tables.sql    # Database table creation script
+    ├── migrate_query_messages.sql # Existing database chat migration
     ├── config.php           # Database configuration
     ├── login.php            # Login API endpoint
     ├── logout.php           # Logout API endpoint
@@ -36,6 +37,8 @@ CTU-E-Clinic/
     ├── students.php         # Student management API
     ├── appointments.php     # Appointment management API
     ├── queries.php          # Student query management API
+    ├── query_messages.php   # Student/staff chat API
+    ├── query_messages_helper.php # Legacy query-message helper
     └── student_profile.php  # Student profile API
 ```
 
@@ -45,10 +48,26 @@ CTU-E-Clinic/
 
 1. Copy the project into XAMPP's `htdocs` directory.
 2. Start **Apache** and **MySQL** in the XAMPP Control Panel.
-3. In phpMyAdmin (`http://localhost/phpmyadmin`), import the repository's `create_tables.sql`. It creates the `eclinic` database, tables, and a database-backed admin account.
+3. In phpMyAdmin (`http://localhost/phpmyadmin`), import `api/create_tables.sql`. It creates the `eclinic` database, tables, and a database-backed admin account.
 4. Open `http://localhost/<project-folder>/login.html` through Apache. Do not use `file://` or Live Server when signing in with real accounts.
 
 The seeded admin credentials are username `admin` and password `admin1232026`. Student accounts are created through **Sign Up**, using a student ID already present in the database's `students` table. The signup endpoint stores a password hash in MySQL; the login endpoint verifies it and starts the PHP session used by protected APIs, including the clinic assistant.
+
+For an existing `eclinic` database, import `api/migrate_query_messages.sql` once through phpMyAdmin to add the chat message table. Existing query text and responses are carried into the conversation history when opened. Chat updates use polling while the panel is open; no WebSocket server is required.
+
+### Password recovery database setup
+
+New databases imported from `api/create_tables.sql` already include password recovery support. If the `eclinic` database already exists:
+
+1. Back up the database in phpMyAdmin.
+2. Select the `eclinic` database and import `api/migrate_password_reset.sql` once.
+3. If phpMyAdmin reports an error, stop and check whether either password-reset column or the `password_reset_audit` table already exists before retrying; this migration is intended to run once.
+
+Students request a reset in person. An administrator verifies the student's identity, searches by name or student ID in **Password Resets**, and gives the generated temporary password to the student privately. It expires after 24 hours and requires a password change at next login. No email service is required. Signed-in students can change their password from **Account Settings → Password & Security**.
+
+### Student signup and profile fields
+
+For an existing database, back it up and import `api/migrate_student_signup_fields.sql` once through phpMyAdmin. It adds first name, last name, year level, and shift to student records; the program and section normally use the existing `course` and `section` columns. If the `students` table does not have a `section` column, also import `api/migrate_student_section.sql` (it is safe to re-import). New databases imported from `api/create_tables.sql` already include these fields. Students can edit these details plus contact number and email from **My Information**; existing accounts do not need to be recreated.
 
 ## Configuration
 
@@ -74,6 +93,7 @@ If you have set a MySQL password or changed the port, update the corresponding v
 ✓ Manage all student profiles (add, edit, delete)  
 ✓ Schedule and manage appointments  
 ✓ View and respond to student queries  
+✓ Search student accounts and generate temporary passwords after identity verification  
 ✓ Recent activity log  
 
 ### Student Dashboard
@@ -82,7 +102,7 @@ If you have set a MySQL password or changed the port, update the corresponding v
 ✓ View appointment history  
 ✓ Submit health-related queries  
 ✓ Track query responses  
-✓ Change password  
+✓ Change password from Account Settings → Password & Security  
 
 ### Professional UI Features
 ✓ Responsive design (works on desktop, tablet, mobile)  

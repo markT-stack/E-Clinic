@@ -1,6 +1,8 @@
 <?php
 require 'config.php'; // sets session cookie options
 session_start();
+require_once __DIR__ . '/auth_helpers.php';
+requirePasswordChangeComplete($pdo);
 
 header('Content-Type: application/json');
 

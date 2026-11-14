@@ -601,6 +601,13 @@ section > h2 {
     letter-spacing: 0.7px;
 }
 
+.form-group label i {
+    width: 16px;
+    margin-right: 5px;
+    color: var(--primary-color);
+    text-align: center;
+}
+
 input,
 select,
 textarea {
@@ -614,6 +621,82 @@ textarea {
     max-width: none;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background: white;
+}
+
+.password-guidance {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 5px 10px;
+    width: 100%;
+    margin-top: 7px;
+    color: var(--muted-text);
+    font-size: 12px;
+}
+
+.password-strength-label {
+    font-weight: 700;
+}
+
+.password-strength-meter {
+    grid-column: 1 / -1;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 6px;
+    background: #e5ebef;
+}
+
+.password-strength-meter > span {
+    display: block;
+    width: 0;
+    height: 100%;
+    transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.password-guidance[data-strength="weak"] .password-strength-label {
+    color: var(--danger-color);
+}
+
+.password-guidance[data-strength="weak"] .password-strength-meter > span {
+    background-color: var(--danger-color);
+}
+
+.password-guidance[data-strength="fair"] .password-strength-label {
+    color: var(--warning-color);
+}
+
+.password-guidance[data-strength="fair"] .password-strength-meter > span {
+    background-color: var(--warning-color);
+}
+
+.password-guidance[data-strength="good"] .password-strength-label {
+    color: #b38300;
+}
+
+.password-guidance[data-strength="good"] .password-strength-meter > span {
+    background-color: #b38300;
+}
+
+.password-guidance[data-strength="strong"] .password-strength-label {
+    color: var(--success-color);
+}
+
+.password-guidance[data-strength="strong"] .password-strength-meter > span {
+    background-color: var(--success-color);
+}
+
+.password-match {
+    width: 100%;
+    margin-top: 6px;
+    color: var(--muted-text);
+    font-size: 12px;
+}
+
+.password-match.is-match {
+    color: var(--success-color);
+}
+
+.password-match.is-mismatch {
+    color: var(--danger-color);
 }
 
 input:focus,
@@ -1148,24 +1231,26 @@ body {
     font-weight: 700;
 }
 
-.menu a::before {
-    content: attr(data-nav);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+.menu-icon {
+    display: inline-grid;
+    place-items: center;
     width: 34px;
     height: 34px;
     flex: 0 0 34px;
     border-radius: 10px;
     color: #b8eee7;
-    font-size: 11px;
-    font-weight: 850;
+    line-height: 1;
     background: rgba(255, 255, 255, 0.1);
     border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-.logout-item a::before {
-    content: "LO";
+.menu-icon > i {
+    display: block;
+    font-size: 15px;
+    line-height: 1;
+}
+
+.logout-item .menu-icon {
     color: #ffd0d0;
 }
 
@@ -1350,8 +1435,15 @@ section {
     align-items: end;
 }
 
+.student-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    grid-column: 1 / -1;
+}
+
 .student-form button {
-    margin-bottom: 0;
+    margin: 0;
 }
 
 .table-title {
@@ -1411,7 +1503,7 @@ canvas {
         font-size: 13px;
     }
 
-    .menu a::before {
+    .menu-icon {
         width: 30px;
         height: 30px;
         flex-basis: 30px;
@@ -1468,11 +1560,15 @@ canvas {
         min-height: 40px;
     }
  
-    .menu a::before {
+    .menu-icon {
         width: 28px;
         height: 28px;
         flex-basis: 28px;
-        font-size: 10px;
+        font-size: 13px;
+    }
+
+    .menu-icon > i {
+        font-size: 13px;
     }
  
     .logout-item {
@@ -1483,5 +1579,290 @@ canvas {
  
     .main-content {
         padding: 18px 16px 40px;
+    }
+}
+
+.query-chat-panel[hidden] {
+    display: none;
+}
+
+.chat-update-note {
+    margin: 18px 0 8px;
+    color: var(--muted-text);
+    font-size: 13px;
+}
+
+.query-chat-panel {
+    margin-top: 20px;
+    padding: 22px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    background: var(--muted-surface);
+    box-shadow: var(--shadow-card);
+}
+
+.query-chat-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.query-chat-header h3 {
+    margin: 0 0 5px;
+    color: var(--dark-text);
+}
+
+.query-chat-header p {
+    margin: 0;
+    color: var(--muted-text);
+    text-align: left;
+}
+
+.query-chat-close {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 9px 14px;
+    background: #e8eef1;
+    color: var(--dark-text);
+    box-shadow: none;
+}
+
+.query-chat-close:hover {
+    background: #dce5eb;
+    box-shadow: none;
+    transform: none;
+}
+
+.query-chat-status {
+    min-height: 20px;
+    margin-bottom: 8px;
+    color: var(--muted-text);
+    font-size: 13px;
+}
+
+.query-chat-status.is-error {
+    color: var(--danger-color);
+}
+
+.query-chat-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 180px;
+    max-height: 420px;
+    overflow-y: auto;
+    padding: 16px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: #fff;
+}
+
+.chat-message {
+    align-self: flex-start;
+    width: fit-content;
+    max-width: min(82%, 620px);
+    padding: 10px 13px;
+    border-radius: 14px 14px 14px 4px;
+    background: #eef5f7;
+    overflow-wrap: anywhere;
+}
+
+.chat-message.is-mine {
+    align-self: flex-end;
+    border-radius: 14px 14px 4px 14px;
+    background: #dff2f5;
+}
+
+.chat-message-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 5px;
+    color: var(--muted-text);
+    font-size: 11px;
+}
+
+.chat-message-sender {
+    color: var(--dark-text);
+    font-weight: 700;
+}
+
+.chat-message-text {
+    margin: 0;
+    color: var(--dark-text);
+    text-align: left;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.query-chat-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.query-chat-form textarea {
+    min-height: 64px;
+    max-height: 180px;
+    resize: vertical;
+}
+
+.query-chat-form .primary-action {
+    flex: 0 0 auto;
+    width: auto;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+@media (max-width: 600px) {
+    .query-chat-panel {
+        padding: 15px;
+    }
+
+    .query-chat-header {
+        flex-direction: column;
+    }
+
+    .chat-message {
+        max-width: 94%;
+    }
+
+    .query-chat-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .query-chat-form .primary-action {
+        width: 100%;
+    }
+}
+
+.password-reset-panel {
+    padding: 24px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--muted-surface);
+}
+
+.password-reset-panel h3,
+.temporary-password-notice h3 {
+    margin: 0 0 8px;
+    color: var(--dark-text);
+}
+
+.password-reset-panel > p,
+.temporary-password-notice > p {
+    margin: 0 0 16px;
+    color: var(--muted-text);
+    text-align: left;
+    line-height: 1.5;
+}
+
+.password-reset-search-form > label {
+    display: block;
+    margin-bottom: 8px;
+    color: #314252;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+}
+
+.password-reset-search-form > div {
+    display: flex;
+    gap: 12px;
+}
+
+.password-reset-search-form button {
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+.password-reset-status {
+    min-height: 20px;
+    margin: 14px 0 0 !important;
+    color: var(--muted-text);
+    text-align: left !important;
+}
+
+.password-reset-status.is-error {
+    color: var(--danger-color);
+}
+
+.password-reset-results {
+    overflow-x: auto;
+}
+
+.password-reset-results .table {
+    margin-bottom: 0;
+}
+
+.password-reset-results button {
+    margin: 0 4px 0 0;
+}
+
+.temporary-password-notice {
+    margin-top: 20px;
+    padding: 22px;
+    border: 1px solid rgba(56, 142, 60, 0.3);
+    border-radius: var(--radius-md);
+    background: rgba(56, 142, 60, 0.08);
+}
+
+.temporary-password-notice[hidden] {
+    display: none;
+}
+
+.temporary-password-notice code {
+    display: block;
+    padding: 14px;
+    border: 1px dashed rgba(56, 142, 60, 0.5);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--dark-text);
+    font-size: 18px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
+.temporary-password-notice .temporary-password-expiry {
+    margin-top: 10px;
+    font-size: 13px;
+}
+
+.temporary-password-notice > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.temporary-password-notice button {
+    margin: 0;
+}
+
+@media (max-width: 600px) {
+    .password-reset-search-form > div {
+        flex-direction: column;
+    }
+
+    .password-reset-search-form button {
+        width: 100%;
     }
 }
