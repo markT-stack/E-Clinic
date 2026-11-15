@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Dashboard - CTU E-Clinic</title>
-    <link rel="stylesheet" href="style.css?v=sidebar-icons-2" />
+    <link rel="stylesheet" href="style.css?v=nurse-services-1" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
 </head>
 <body>
@@ -168,39 +168,24 @@
           <h1>Request Appointment</h1>
 
           <div class="appointment-form">
-            <h3>Book an Appointment</h3>
-            <p>Your appointment request will be reviewed by the clinic staff before confirmation.</p>
-
-            <div class="form-group">
-              <label>Date</label>
-              <input type="date" id="appointmentDate" />
-            </div>
-
-            <div class="form-group">
-              <label>Time</label>
-              <input type="time" id="appointmentTime" />
-            </div>
+            <h3>Request a Clinic Service</h3>
+            <p>Choose an available service. Clinic staff will review your request and assign an appointment date and time.</p>
+            <div class="form-group form-group-full" id="availableServicesList" aria-live="polite"></div>
 
             <div class="form-group form-group-full">
-              <label>Concern/Reason for Visit</label>
-              <select id="concern">
-                <option value="">Select a concern</option>
-                <option value="Medical Checkup">Medical Checkup</option>
-                <option value="Consultation">General Consultation</option>
-                <option value="First Aid">First Aid</option>
-                <option value="Dental Services">Dental Services</option>
-                <option value="Laboratory Test">Laboratory Test</option>
-                <option value="Follow-up">Follow-up Visit</option>
-                <option value="Other">Other</option>
+              <label for="appointmentService">Available service</label>
+              <select id="appointmentService" required>
+                <option value="">Loading available services…</option>
+                <option value="guidance">Not sure — ask clinic staff</option>
               </select>
             </div>
 
             <div class="form-group form-group-full">
-              <label>Additional Notes (Optional)</label>
-              <textarea id="appointmentNotes" placeholder="Additional details about your appointment..."></textarea>
+              <label for="appointmentNotes">Additional notes (optional)</label>
+              <textarea id="appointmentNotes" maxlength="4000" placeholder="Share brief information that will help the clinic review your request."></textarea>
             </div>
 
-            <button class="primary-action" onclick="saveAppointment()">Request Appointment</button>
+            <button class="primary-action" type="button" onclick="saveAppointment()">Submit Service Request</button>
           </div>
 
           <h3 class="table-title">Your Appointment Requests</h3>
@@ -208,9 +193,9 @@
           <table class="table" id="appointmentTable">
             <thead>
               <tr>
+                <th>Service</th>
                 <th>Date</th>
                 <th>Time</th>
-                <th>Concern</th>
                 <th>Status</th>
                 <th>Actions</th>
               </tr>
@@ -358,6 +343,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="password-ui.js?v=student-profile-1"></script>
-    <script src="script-enhanced.js?v=student-profile-2"></script>
+    <script src="script-enhanced.js?v=nurse-services-1"></script>
 </body>
 </html>

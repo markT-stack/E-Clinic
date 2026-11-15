@@ -7,13 +7,7 @@ requirePasswordChangeComplete($pdo);
 
 header('Content-Type: application/json');
 
-if (!isset($_SESSION['user_id'])) {
-    http_response_code(403);
-    echo json_encode(['error' => 'Unauthorized', 'message' => 'Unauthorized']);
-    exit;
-}
-
-$role      = $_SESSION['role'];
+$role      = requireRole(['admin', 'nurse', 'student']);
 $studentId = $_SESSION['student_id'] ?? null;
 $method    = $_SERVER['REQUEST_METHOD'];
 
@@ -48,6 +42,34 @@ if ($method === 'GET') {
             $stmt = $pdo->prepare($sql);
             $stmt->execute($params);
             echo json_encode($stmt->fetchAll());
+            exit;
+        }
+
+        if ($role === 'nurse') {
+            $requestedStudentId = isset($_GET['student_id']) && is_string($_GET['student_id'])
+                ? trim($_GET['student_id'])
+                : '';
+            if ($requestedStudentId === '') {
+                http_response_code(400);
+                echo json_encode(['error' => 'Student ID is required']);
+                exit;
+            }
+
+            $stmt = $pdo->prepare(
+                "SELECT s.*, sp.contact_number, sp.email_address, sp.allergies, sp.medications, sp.medical_conditions
+                 FROM students s
+                 LEFT JOIN student_profiles sp ON s.student_id = sp.student_id
+                 WHERE s.student_id = ?
+                   AND EXISTS (SELECT 1 FROM appointments a WHERE a.student_id = s.student_id)"
+            );
+            $stmt->execute([$requestedStudentId]);
+            $profile = $stmt->fetch();
+            if (!$profile) {
+                http_response_code(404);
+                echo json_encode(['error' => 'Student profile not found']);
+                exit;
+            }
+            echo json_encode($profile);
             exit;
         }
 

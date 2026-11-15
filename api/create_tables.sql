@@ -27,7 +27,7 @@ CREATE TABLE users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(100) UNIQUE NOT NULL,
     password VARCHAR(255) NOT NULL, -- Store hashed passwords
-    role ENUM('admin', 'student') NOT NULL,
+    role ENUM('admin', 'nurse', 'student') NOT NULL,
     student_id VARCHAR(50),
     must_change_password TINYINT(1) NOT NULL DEFAULT 0,
     password_reset_expires_at DATETIME NULL,
@@ -46,18 +46,37 @@ CREATE TABLE password_reset_audit (
     FOREIGN KEY (student_user_id) REFERENCES users(id) ON DELETE SET NULL
 );
 
+CREATE TABLE clinic_services (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(150) NOT NULL,
+    description TEXT NULL,
+    availability_type ENUM('always', 'date_range') NOT NULL DEFAULT 'always',
+    available_from DATE NULL,
+    available_until DATE NULL,
+    max_per_day INT UNSIGNED NULL,
+    is_published TINYINT(1) NOT NULL DEFAULT 0,
+    created_by INT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_clinic_services_public (is_published, available_from, available_until),
+    FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+);
+
 CREATE TABLE appointments (
     id INT AUTO_INCREMENT PRIMARY KEY,
     student_id VARCHAR(50) NOT NULL,
     name VARCHAR(255) NOT NULL,
-    date DATE NOT NULL,
-    time TIME NOT NULL,
+    date DATE NULL,
+    time TIME NULL,
+    service_id INT NULL,
     concern TEXT,
     status ENUM('Pending', 'Approved', 'Rejected') DEFAULT 'Pending',
     admin_notes TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE
+    INDEX idx_appointments_service_schedule (service_id, date, status),
+    FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE,
+    FOREIGN KEY (service_id) REFERENCES clinic_services(id) ON DELETE SET NULL
 );
 
 CREATE TABLE queries (
@@ -76,7 +95,7 @@ CREATE TABLE queries (
 CREATE TABLE IF NOT EXISTS query_messages (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     query_id INT NOT NULL,
-    sender_role ENUM('admin', 'student') NOT NULL,
+    sender_role ENUM('admin', 'nurse', 'student') NOT NULL,
     sender_name VARCHAR(255) NOT NULL,
     message TEXT NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,

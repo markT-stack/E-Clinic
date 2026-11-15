@@ -9,7 +9,8 @@ A professional, feature-rich clinic management system built for Cebu Technologic
 1. Make sure the project folder is in XAMPP's `htdocs` directory (for this setup: `C:\xampp\htdocs\CTU-DB E-Clinic`).
 2. Start **Apache** and **MySQL** in the XAMPP Control Panel.
 3. Open phpMyAdmin at `http://localhost/phpmyadmin`, select **Import**, and import `api/create_tables.sql`. This creates the `eclinic` database and its tables.
-4. Open the login page through Apache, for example `http://localhost/CTU-DB%20E-Clinic/login.html` (use the folder name you copied into `htdocs`).
+4. For an existing database, back it up and import `api/migrate_nurse_and_services.sql` once after the query-messages migration.
+5. Open the login page through Apache, for example `http://localhost/CTU-DB%20E-Clinic/login.html` (use the folder name you copied into `htdocs`).
 5. Sign in with an account stored in the MySQL `users` table.
 
 The SQL setup seeds a database-backed admin account: username `admin`, password `admin1232026`. Students can use **Sign Up** with a student ID already registered in the database's `students` table; their password is stored as a hash. The login API creates a PHP session that the clinic assistant uses to verify the signed-in user.
@@ -42,6 +43,12 @@ Password recovery is handled in person by clinic staff; it does not use email. S
 - For an existing `eclinic` database, import `api/migrate_password_reset.sql` once through phpMyAdmin. It adds the required user columns and reset audit table. Back up the database first and do not run the one-time migration a second time.
 - Give temporary passwords to students privately. The admin screen only displays each generated password once.
 
+### Nurse role and clinic service requests
+
+New databases include the `nurse` role, clinic service catalog, and service-linked appointment requests. For an existing database, back it up, ensure `api/migrate_query_messages.sql` has been run, then import `api/migrate_nurse_and_services.sql` once. The migration keeps existing appointment and chat records; existing appointments remain unassigned to a service.
+
+Administrators can create nurse accounts from **Nurse Accounts**. Nurses can manage published services, appointment requests, and clinic queries, and can view an individual student's profile from an appointment request. The full student roster, student-account changes, and password resets remain Admin-only. Students choose a published service or ask clinic staff for guidance; a nurse or administrator assigns the service, date, and time. The optional daily capacity is enforced when staff schedule an appointment.
+
 ### Student signup and profile fields
 
 Signup collects the student's name and academic details from predefined program, year, section, and shift options. Students can later edit those details, along with their contact information, in **My Information**.
@@ -51,19 +58,18 @@ Signup collects the student's name and academic details from predefined program,
 
 ## 📋 Features
 
-### For Administrators
-- Dashboard with clinic statistics
-- Manage student profiles
-- Schedule and track appointments
-- Monitor student queries
-- Reset student passwords after in-person identity verification
+### For Administrators and Nurses
+- Administrators manage student records and password resets and retain full clinic access
+- Nurses manage services, appointments, and student queries without student-account management access
+- Clinic staff publish services with an ongoing or date-range availability window and optional daily capacity
+- Clinic staff assign service, date, and time after a student submits a request
 - Chat with students about their queries
-- View clinic activity logs
-- Weekly appointment trends chart
+- View clinic activity logs and weekly appointment trends
 
 ### For Students
 - Update personal and medical information
-- Schedule clinic appointments
+- Request an available service or ask clinic staff for guidance
+- Track requests while clinic staff assign appointment dates and times
 - View appointment history
 - Submit health-related queries
 - Chat with clinic personnel and track query status
@@ -82,11 +88,12 @@ Signup collects the student's name and academic details from predefined program,
 ```
 CTU-E-Clinic/
 ├── login.html              # User authentication
-├── admin-dashboard.html    # Admin portal
+├── admin-dashboard.html    # Shared admin/nurse clinic workspace
 ├── student-dashboard.html  # Student portal
 ├── style.css               # Professional styling
 ├── script-enhanced.js      # Enhanced JavaScript with notifications
 ├── api/create_tables.sql   # Database schema
+├── api/migrate_nurse_and_services.sql # Existing database migration
 ├── XAMPP_SETUP.md          # Local XAMPP setup guide
 └── api/                    # Backend APIs
     ├── config.php

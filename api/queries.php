@@ -7,19 +7,13 @@ requirePasswordChangeComplete($pdo);
 
 header('Content-Type: application/json');
 
-if (!isset($_SESSION['user_id'])) {
-    http_response_code(403);
-    echo json_encode(['error' => 'Unauthorized']);
-    exit;
-}
-
 $method = $_SERVER['REQUEST_METHOD'];
-$role   = $_SESSION['role'];
+$role   = requireRole(['admin', 'nurse', 'student']);
 
 switch ($method) {
     case 'GET':
         $student_id = $_GET['student_id'] ?? null;
-        if ($role !== 'admin' && $student_id !== $_SESSION['student_id']) {
+        if (!isClinicStaffRole($role) && $student_id !== $_SESSION['student_id']) {
             http_response_code(403);
             echo json_encode(['error' => 'Unauthorized']);
             exit;
@@ -28,7 +22,7 @@ switch ($method) {
             $stmt = $pdo->prepare("SELECT * FROM queries WHERE student_id = ? ORDER BY submitted_at DESC");
             $stmt->execute([$student_id]);
         } else {
-            if ($role !== 'admin') {
+            if (!isClinicStaffRole($role)) {
                 http_response_code(403);
                 echo json_encode(['error' => 'Unauthorized']);
                 exit;
@@ -57,12 +51,6 @@ switch ($method) {
             exit;
         }
 
-        if ($role !== 'admin' && $role !== 'student') {
-            http_response_code(403);
-            echo json_encode(['error' => 'Unauthorized']);
-            exit;
-        }
-
         $student_id = $role === 'student' ? (string) ($_SESSION['student_id'] ?? '') : $requestedStudentId;
         if ($student_id === '' || ($role === 'student' && $requestedStudentId !== $student_id)) {
             http_response_code(403);
@@ -80,7 +68,7 @@ switch ($method) {
         }
 
         $student_name = $student['name'];
-        $sender_name = $role === 'admin' ? 'Clinic Staff' : $student_name;
+        $sender_name = isClinicStaffRole($role) ? 'Clinic Staff' : $student_name;
 
         try {
             $pdo->beginTransaction();
@@ -108,7 +96,7 @@ switch ($method) {
         break;
 
     case 'PUT':
-        if ($role !== 'admin') {
+        if (!isClinicStaffRole($role)) {
             http_response_code(403);
             echo json_encode(['error' => 'Unauthorized']);
             exit;
@@ -144,9 +132,9 @@ switch ($method) {
                 if (trim((string) $response) !== '') {
                     $messageStmt = $pdo->prepare(
                         "INSERT INTO query_messages (query_id, sender_role, sender_name, message)
-                         VALUES (?, 'admin', 'Clinic Staff', ?)"
+                         VALUES (?, ?, 'Clinic Staff', ?)"
                     );
-                    $messageStmt->execute([$queryId, trim((string) $response)]);
+                    $messageStmt->execute([$queryId, $role, trim((string) $response)]);
                 }
 
                 $stmt = $pdo->prepare(
@@ -171,7 +159,7 @@ switch ($method) {
         break;
 
     case 'DELETE':
-        if ($role !== 'admin') {
+        if (!isClinicStaffRole($role)) {
             http_response_code(403);
             echo json_encode(['error' => 'Unauthorized']);
             exit;

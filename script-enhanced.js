@@ -5,8 +5,8 @@
 let students = [];
 let appointments = [];
 let queries = [];
+let clinicServices = [];
 let selectedStudentId = null;
-let selectedAppointmentId = null;
 let role = sessionStorage.getItem('role');
 let studentId = sessionStorage.getItem('studentId');
 let activityChart = null;
@@ -19,6 +19,10 @@ let queryChatGeneration = 0;
 let passwordResetSearchInFlight = false;
 let passwordResetActionInFlight = false;
 const QUERY_CHAT_POLL_INTERVAL = 4000;
+
+function isClinicStaff() {
+    return role === 'admin' || role === 'nurse';
+}
 
 // ============================================================================
 // NOTIFICATIONS
@@ -47,12 +51,6 @@ function validateEmail(email) {
 function validatePhone(phone) {
     return /^[\d\s\-\+\(\)]{7,}$/.test(phone);
 }
-function validateDate(dateString) {
-    const date = new Date(dateString);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    return date instanceof Date && !isNaN(date) && date >= today;
-}
 function validateStudentForm() {
     const firstName = document.getElementById('studentFirstName')?.value.trim();
     const lastName  = document.getElementById('studentLastName')?.value.trim();
@@ -70,36 +68,23 @@ function validateStudentForm() {
 
 // ============================================================================
 // APPOINTMENT FORM VALUES
-// For student dashboard: name comes from the editable first/last-name fields.
 // ============================================================================
 
 function getAppointmentFormValues() {
-    const date    = document.getElementById('appointmentDate')?.value;
-    const time    = document.getElementById('appointmentTime')?.value;
-    const concern = document.getElementById('concern')?.value;
-
-    let name = '';
-    let id   = '';
-
-    if (role === 'admin') {
-        name = document.getElementById('studentName')?.value.trim() || '';
-        id   = document.getElementById('studentId')?.value.trim()   || '';
-    } else {
-        name = getCurrentUserDisplayName();
-        id   = document.getElementById('studentIdInput')?.value.trim() || studentId || '';
-    }
-
-    return { name, id, date, time, concern };
+    return {
+        serviceId: document.getElementById('appointmentService')?.value || '',
+        concern: document.getElementById('appointmentNotes')?.value.trim() || ''
+    };
 }
 
 function validateAppointmentForm() {
-    const { name, id, date, time, concern } = getAppointmentFormValues();
-    if (!name || !id || !date || !time || !concern) {
-        showWarning('Please fill in all required fields');
+    const { serviceId, concern } = getAppointmentFormValues();
+    if (!serviceId) {
+        showWarning('Choose an available clinic service.');
         return false;
     }
-    if (!validateDate(date)) {
-        showWarning('Please select a future date');
+    if (concern.length > 4000) {
+        showWarning('Notes must be 4,000 characters or fewer.');
         return false;
     }
     return true;
@@ -130,8 +115,6 @@ function formatTime(t) {
     const hour = parseInt(h);
     return `${hour % 12 || 12}:${m} ${hour >= 12 ? 'PM' : 'AM'}`;
 }
-function formatDateTime(d, t) { return `${formatDate(d)} at ${formatTime(t)}`; }
-
 function getCurrentUserDisplayName() {
     const firstName = document.getElementById('firstName')?.value.trim() || '';
     const lastName = document.getElementById('lastName')?.value.trim() || '';
@@ -180,8 +163,6 @@ function clearAppointmentForm() {
     }
     // Always re-fill student ID after clearing
     prefillStudentIdFields();
-    selectedAppointmentId = null;
-    setAppointmentMode(false);
 }
 
 function clearStudentInfoForm() {
@@ -319,7 +300,7 @@ function escapeHtml(value) {
 
 async function loadQueries() {
     try {
-        const url = role === 'admin' ? 'api/queries.php' : `api/queries.php?student_id=${studentId}`;
+        const url = isClinicStaff() ? 'api/queries.php' : `api/queries.php?student_id=${studentId}`;
         const res = await fetch(url, { credentials: 'same-origin' });
         queries = res.ok ? await res.json() : [];
     } catch (e) {
@@ -333,10 +314,10 @@ function renderQueriesTable() {
     if (!tbody) return;
     tbody.innerHTML = '';
 
-    const list = role === 'admin' ? queries : queries.filter(q => q.student_id === studentId);
+    const list = isClinicStaff() ? queries : queries.filter(q => q.student_id === studentId);
 
     if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="${role === 'admin' ? 7 : 6}" style="text-align:center;padding:20px;">No queries found</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${isClinicStaff() ? 7 : 6}" style="text-align:center;padding:20px;">No queries found</td></tr>`;
         return;
     }
 
@@ -348,12 +329,12 @@ function renderQueriesTable() {
         const queryId = Number(q.id);
         const safeStatus = q.status === 'Resolved' ? 'Resolved' : 'Pending';
         const badge   = `<span class="status-badge ${safeStatus === 'Resolved' ? 'resolved' : 'pending'}">${safeStatus}</span>`;
-        const actions = role === 'admin'
+        const actions = isClinicStaff()
             ? `<button type="button" class="edit" onclick="openQueryChat(${queryId})">Open chat</button> <button type="button" class="edit" onclick="resolveQuery(${queryId})">Resolve</button> <button type="button" class="delete" onclick="deleteQueryEntry(${queryId})">Delete</button>`
             : `<button type="button" class="edit" onclick="openQueryChat(${queryId})">Open chat</button> <button type="button" class="delete" onclick="deleteQueryEntry(${queryId})">Cancel</button>`;
 
         const tr = document.createElement('tr');
-        tr.innerHTML = role === 'admin'
+        tr.innerHTML = isClinicStaff()
             ? `<td>${escapeHtml(q.student_name || '')}</td><td>${escapeHtml(q.student_id || '')}</td><td>${escapeHtml(q.type || '')}</td><td>${escapeHtml(q.message || '')}</td><td>${escapeHtml(date)}</td><td>${badge}</td><td>${actions}</td>`
             : `<td>${escapeHtml(date)}</td><td>${escapeHtml(q.type || '')}</td><td>${escapeHtml(q.message || '')}</td><td>${badge}</td><td>${escapeHtml(q.response || 'No response yet')}</td><td>${actions}</td>`;
         tbody.appendChild(tr);
@@ -398,7 +379,7 @@ function appendQueryChatMessage(message) {
     meta.className = 'chat-message-meta';
     const sender = document.createElement('span');
     sender.className = 'chat-message-sender';
-    sender.textContent = message.sender_name || (message.sender_role === 'admin' ? 'Clinic Staff' : 'Student');
+    sender.textContent = message.sender_name || (['admin', 'nurse'].includes(message.sender_role) ? 'Clinic Staff' : 'Student');
     const timestamp = document.createElement('time');
     timestamp.textContent = formatChatTimestamp(message.created_at);
     if (message.created_at) timestamp.dateTime = String(message.created_at).replace(' ', 'T');
@@ -449,7 +430,7 @@ async function loadQueryChatMessages() {
 async function pollQueryChat() {
     if (!activeQueryId || document.hidden || queryChatRequestInFlight) return;
     const messageCount = await loadQueryChatMessages();
-    if (messageCount > 0 && role === 'admin') {
+    if (messageCount > 0 && isClinicStaff()) {
         await loadQueries();
         renderQueriesTable();
         updateDashboard();
@@ -469,10 +450,10 @@ async function openQueryChat(id) {
     activeQueryId = Number(query.id);
     queryChatLastMessageId = 0;
     document.getElementById('queryChatMessages').replaceChildren();
-    document.getElementById('queryChatTitle').textContent = role === 'admin'
+    document.getElementById('queryChatTitle').textContent = isClinicStaff()
         ? `${query.student_name || 'Student'} — ${query.type || 'Query'}`
         : `${query.type || 'Clinic'} conversation`;
-    document.getElementById('queryChatSubtitle').textContent = role === 'admin'
+    document.getElementById('queryChatSubtitle').textContent = isClinicStaff()
         ? `Conversation with ${query.student_name || 'the student'}.`
         : 'Chat with clinic personnel about your query.';
     setQueryChatStatus('Loading conversation…');
@@ -582,7 +563,7 @@ async function resolveQuery(id) {
 async function deleteQueryEntry(id) {
     const q = queries.find(q => q.id === id);
     if (!q) { showWarning('Query not found'); return; }
-    if (role !== 'admin' && q.student_id !== studentId) { showWarning('Unauthorized'); return; }
+    if (!isClinicStaff() && q.student_id !== studentId) { showWarning('Unauthorized'); return; }
     if (!confirm('Delete this query?')) return;
 
     try {
@@ -624,7 +605,8 @@ async function updatePassword() {
         return;
     }
 
-    const updateButton = document.querySelector('#profile button[onclick="updatePassword()"]');
+    const updateButton = document.querySelector('#profile button[onclick="updatePassword()"]')
+        || document.querySelector('#staff-account-settings button[onclick="updatePassword()"]');
     if (updateButton) {
         updateButton.disabled = true;
         updateButton.textContent = 'Updating…';
@@ -649,6 +631,8 @@ async function updatePassword() {
         document.getElementById('currentPassword').value = '';
         document.getElementById('newPassword').value = '';
         document.getElementById('confirmPassword').value = '';
+        document.getElementById('newPassword').dispatchEvent(new Event('input', { bubbles: true }));
+        document.getElementById('confirmPassword').dispatchEvent(new Event('input', { bubbles: true }));
         showSuccess('Password updated successfully.');
     } catch (error) {
         showError(error.message || 'Password update failed.');
@@ -838,11 +822,6 @@ function setStudentFormMode(editMode) {
     if (add) add.style.display = editMode ? 'none'         : 'inline-block';
     if (upd) upd.style.display = editMode ? 'inline-block' : 'none';
 }
-function setAppointmentMode(editMode) {
-    const btn = document.querySelector('.appointment-form button[onclick="saveAppointment()"]');
-    if (btn) btn.textContent = editMode ? 'Update Appointment' : 'Request Appointment';
-}
-
 // ============================================================================
 // ACTIVITY
 // ============================================================================
@@ -875,12 +854,12 @@ function updateDashboard() {
     const qt = document.getElementById('todayAppointments');
 
     if (qs) qs.innerText = students.length;
-    if (qq) qq.innerText = role === 'admin' ? queries.length : queries.filter(q => q.student_id === studentId).length;
-    if (qa) qa.innerText = role === 'admin'
+    if (qq) qq.innerText = isClinicStaff() ? queries.length : queries.filter(q => q.student_id === studentId).length;
+    if (qa) qa.innerText = isClinicStaff()
         ? appointments.filter(a => a.status === 'Approved').length
         : appointments.filter(a => a.student_id === studentId && a.status === 'Approved').length;
     if (qt) {
-        if (role === 'admin') {
+        if (isClinicStaff()) {
             qt.innerText = appointments.filter(a => a.status === 'Pending').length;
         } else {
             const today = new Date().toISOString().split('T')[0];
@@ -907,6 +886,7 @@ async function loadData() {
             students = [];
         }
 
+        await loadServices();
         const apptRes = await fetch('api/appointments.php', { credentials: 'same-origin' });
         appointments = apptRes.ok ? await apptRes.json() || [] : [];
 
@@ -1101,95 +1081,392 @@ function getOrdinalSuffix(yearLevel) {
 // APPOINTMENTS
 // ============================================================================
 
+async function loadServices() {
+    const response = await fetch('api/clinic_services.php', {
+        credentials: 'same-origin',
+        cache: 'no-store'
+    });
+    const result = await response.json();
+    if (!response.ok || !Array.isArray(result)) {
+        throw new Error(result.error || 'Unable to load clinic services.');
+    }
+
+    clinicServices = result;
+    const studentSelect = document.getElementById('appointmentService');
+    if (studentSelect) {
+        studentSelect.replaceChildren(new Option('Select an available service', ''));
+        clinicServices.forEach(service => studentSelect.add(new Option(service.name, service.id)));
+        studentSelect.add(new Option('Not sure — ask clinic staff', 'guidance'));
+        if (clinicServices.length === 0) {
+            studentSelect.replaceChildren(new Option('No services are currently available', ''));
+            studentSelect.add(new Option('Not sure — ask clinic staff', 'guidance'));
+        }
+        renderAvailableServices();
+    }
+
+    const scheduleSelect = document.getElementById('scheduleAppointmentService');
+    if (scheduleSelect) {
+        scheduleSelect.replaceChildren(new Option('Select confirmed service', ''));
+        clinicServices.forEach(service => {
+            const availability = service.is_published ? '' : ' (not published)';
+            scheduleSelect.add(new Option(`${service.name}${availability}`, service.id));
+        });
+    }
+
+    renderClinicServicesTable();
+}
+
+function renderAvailableServices() {
+    const container = document.getElementById('availableServicesList');
+    if (!container) return;
+    container.replaceChildren();
+
+    if (clinicServices.length === 0) {
+        container.textContent = 'There are no published services available for requests right now.';
+        return;
+    }
+
+    clinicServices.forEach(service => {
+        const card = document.createElement('article');
+        card.className = 'available-service-card';
+        const title = document.createElement('strong');
+        title.textContent = service.name;
+        const availability = document.createElement('p');
+        availability.textContent = service.availability_type === 'always'
+            ? 'Always available'
+            : `Available ${formatDate(service.available_from)} through ${formatDate(service.available_until)}`;
+        card.append(title, availability);
+        if (service.description) {
+            const description = document.createElement('p');
+            description.textContent = service.description;
+            card.appendChild(description);
+        }
+        if (service.max_per_day !== null) {
+            const capacity = document.createElement('small');
+            capacity.textContent = `Up to ${service.max_per_day} scheduled appointments per day`;
+            card.appendChild(capacity);
+        }
+        container.appendChild(card);
+    });
+}
+
+function renderClinicServicesTable() {
+    const tbody = document.querySelector('#clinicServicesTable tbody');
+    if (!tbody) return;
+    tbody.replaceChildren();
+
+    if (clinicServices.length === 0) {
+        const row = tbody.insertRow();
+        const cell = row.insertCell();
+        cell.colSpan = 5;
+        cell.textContent = 'No clinic services have been added.';
+        return;
+    }
+
+    clinicServices.forEach(service => {
+        const row = tbody.insertRow();
+        const serviceCell = row.insertCell();
+        const name = document.createElement('strong');
+        name.textContent = service.name;
+        serviceCell.appendChild(name);
+        if (service.description) {
+            const description = document.createElement('div');
+            description.textContent = service.description;
+            serviceCell.appendChild(description);
+        }
+
+        row.insertCell().textContent = service.availability_type === 'always'
+            ? 'Always available'
+            : `${formatDate(service.available_from)} – ${formatDate(service.available_until)}`;
+        row.insertCell().textContent = service.max_per_day === null
+            ? 'Unlimited'
+            : `${service.max_per_day} per day`;
+        row.insertCell().textContent = Number(service.is_published) === 1 ? 'Published' : 'Unpublished';
+
+        const actions = row.insertCell();
+        const editButton = document.createElement('button');
+        editButton.type = 'button';
+        editButton.className = 'edit';
+        editButton.textContent = 'Edit';
+        editButton.addEventListener('click', () => editClinicService(service.id));
+        const publishButton = document.createElement('button');
+        publishButton.type = 'button';
+        publishButton.className = 'edit';
+        publishButton.textContent = Number(service.is_published) === 1 ? 'Unpublish' : 'Publish';
+        publishButton.addEventListener('click', () => setClinicServicePublished(service.id, Number(service.is_published) !== 1));
+        actions.append(editButton, document.createTextNode(' '), publishButton);
+    });
+}
+
+function setClinicServiceAvailabilityFields() {
+    const dateRange = document.getElementById('clinicServiceAvailability')?.value === 'date_range';
+    document.querySelectorAll('.service-date-field').forEach(field => {
+        field.hidden = !dateRange;
+        const input = field.querySelector('input');
+        if (input) input.required = dateRange;
+    });
+}
+
+function clearClinicServiceForm() {
+    document.getElementById('clinicServiceForm')?.reset();
+    document.getElementById('clinicServiceId').value = '';
+    document.getElementById('clinicServiceAvailability').value = 'always';
+    document.getElementById('clinicServicePublished').checked = true;
+    document.getElementById('clinicServiceSubmit').textContent = 'Add Service';
+    document.getElementById('clinicServiceCancelEdit').hidden = true;
+    setClinicServiceAvailabilityFields();
+}
+
+function editClinicService(id) {
+    const service = clinicServices.find(item => Number(item.id) === Number(id));
+    if (!service) return;
+    document.getElementById('clinicServiceId').value = service.id;
+    document.getElementById('clinicServiceName').value = service.name || '';
+    document.getElementById('clinicServiceDescription').value = service.description || '';
+    document.getElementById('clinicServiceAvailability').value = service.availability_type;
+    document.getElementById('clinicServiceStart').value = service.available_from || '';
+    document.getElementById('clinicServiceEnd').value = service.available_until || '';
+    document.getElementById('clinicServiceCapacity').value = service.max_per_day ?? '';
+    document.getElementById('clinicServicePublished').checked = Number(service.is_published) === 1;
+    document.getElementById('clinicServiceSubmit').textContent = 'Save Service';
+    document.getElementById('clinicServiceCancelEdit').hidden = false;
+    setClinicServiceAvailabilityFields();
+    document.getElementById('services').scrollIntoView({ behavior: 'smooth' });
+}
+
+function getClinicServiceFormData() {
+    const capacity = document.getElementById('clinicServiceCapacity').value.trim();
+    return {
+        id: document.getElementById('clinicServiceId').value,
+        name: document.getElementById('clinicServiceName').value.trim(),
+        description: document.getElementById('clinicServiceDescription').value.trim(),
+        availability_type: document.getElementById('clinicServiceAvailability').value,
+        available_from: document.getElementById('clinicServiceStart').value || null,
+        available_until: document.getElementById('clinicServiceEnd').value || null,
+        max_per_day: capacity === '' ? null : Number(capacity),
+        is_published: document.getElementById('clinicServicePublished').checked
+    };
+}
+
+async function saveClinicService(event) {
+    event.preventDefault();
+    const data = getClinicServiceFormData();
+    if (data.availability_type === 'date_range'
+        && (!data.available_from || !data.available_until || data.available_from > data.available_until)) {
+        showWarning('Enter a valid service availability date range.');
+        return;
+    }
+
+    try {
+        const response = await fetch('api/clinic_services.php', {
+            method: data.id ? 'PUT' : 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.error || 'Unable to save service.');
+        showSuccess(data.id ? 'Service updated.' : 'Service created.');
+        clearClinicServiceForm();
+        await loadServices();
+    } catch (error) {
+        showError(error.message);
+    }
+}
+
+async function setClinicServicePublished(id, isPublished) {
+    const service = clinicServices.find(item => Number(item.id) === Number(id));
+    if (!service) return;
+    const data = {
+        id: Number(service.id),
+        name: service.name,
+        description: service.description || '',
+        availability_type: service.availability_type,
+        available_from: service.available_from,
+        available_until: service.available_until,
+        max_per_day: service.max_per_day,
+        is_published: isPublished
+    };
+    try {
+        const response = await fetch('api/clinic_services.php', {
+            method: 'PUT',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.error || 'Unable to update service.');
+        await loadServices();
+        showSuccess(isPublished ? 'Service published.' : 'Service unpublished.');
+    } catch (error) {
+        showError(error.message);
+    }
+}
+
+async function loadNurseAccounts() {
+    const tbody = document.querySelector('#nurseAccountsTable tbody');
+    if (!tbody || role !== 'admin') return;
+    const response = await fetch('api/nurse_accounts.php', { credentials: 'same-origin', cache: 'no-store' });
+    const accounts = await response.json();
+    if (!response.ok || !Array.isArray(accounts)) {
+        throw new Error(accounts.error || 'Unable to load nurse accounts.');
+    }
+    tbody.replaceChildren();
+    if (accounts.length === 0) {
+        const row = tbody.insertRow();
+        row.insertCell().textContent = 'No nurse accounts.';
+        row.insertCell();
+        return;
+    }
+    accounts.forEach(account => {
+        const row = tbody.insertRow();
+        row.insertCell().textContent = account.username;
+        const actions = row.insertCell();
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'delete';
+        remove.textContent = 'Remove';
+        remove.addEventListener('click', () => deleteNurseAccount(account.id, account.username));
+        actions.appendChild(remove);
+    });
+}
+
+async function createNurseAccount(event) {
+    event.preventDefault();
+    const username = document.getElementById('nurseUsername').value.trim();
+    const password = document.getElementById('nurseInitialPassword').value;
+    if (new TextEncoder().encode(password).length < 12 || new TextEncoder().encode(password).length > 72) {
+        showWarning('The initial password must be between 12 and 72 bytes.');
+        return;
+    }
+    try {
+        const response = await fetch('api/nurse_accounts.php', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.error || 'Unable to create nurse account.');
+        document.getElementById('nurseAccountForm').reset();
+        await loadNurseAccounts();
+        showSuccess('Nurse account created. Share the initial password privately.');
+    } catch (error) {
+        showError(error.message);
+    }
+}
+
+async function deleteNurseAccount(id, username) {
+    if (!confirm(`Remove nurse account "${username}"? This cannot be undone.`)) return;
+    try {
+        const response = await fetch(`api/nurse_accounts.php?id=${encodeURIComponent(id)}`, {
+            method: 'DELETE',
+            credentials: 'same-origin'
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.error || 'Unable to remove nurse account.');
+        await loadNurseAccounts();
+        showSuccess('Nurse account removed.');
+    } catch (error) {
+        showError(error.message);
+    }
+}
+
 async function saveAppointment() {
-    selectedAppointmentId ? await updateAppointment() : await addAppointment();
-}
-
-async function addAppointment() {
-    if (!validateAppointmentForm()) return;
-    const { name, id, date, time, concern } = getAppointmentFormValues();
-
-    if (role !== 'admin' && id !== studentId) {
-        showWarning('You can only book appointments for yourself');
-        return;
-    }
+    if (role !== 'student' || !validateAppointmentForm()) return;
+    const { serviceId, concern } = getAppointmentFormValues();
 
     try {
-        const res = await fetch('api/appointments.php', {
-            credentials: 'same-origin', method: 'POST',
+        const response = await fetch('api/appointments.php', {
+            method: 'POST',
+            credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, id, date, time, concern })
+            body: JSON.stringify({
+                service_id: serviceId === 'guidance' ? null : Number(serviceId),
+                needs_guidance: serviceId === 'guidance',
+                concern
+            })
         });
-        const result = await res.json();
-        if (!res.ok) throw new Error(result.error || result.message || 'Failed');
-        showSuccess(`Appointment scheduled for ${formatDateTime(date, time)}`);
-        await loadData();
-        addActivity(`Scheduled appointment on ${formatDate(date)}`);
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.error || 'Unable to submit request.');
+        showSuccess('Service request submitted. Clinic staff will assign a date and time.');
         clearAppointmentForm();
-    } catch (e) { showError(e.message); }
+        await loadData();
+    } catch (error) {
+        showError(error.message);
+    }
 }
 
-async function updateAppointment() {
-    if (!selectedAppointmentId || !validateAppointmentForm()) return;
-    const { name, id, date, time, concern } = getAppointmentFormValues();
-
-    if (role !== 'admin' && id !== studentId) {
-        showWarning('You can only update your own appointments');
-        return;
+function openScheduleAppointment(id) {
+    const appointment = appointments.find(item => Number(item.id) === Number(id));
+    const dialog = document.getElementById('appointmentScheduleDialog');
+    if (!appointment || !dialog) return;
+    const serviceSelect = document.getElementById('scheduleAppointmentService');
+    if (appointment.service_id && !Array.from(serviceSelect.options).some(option => option.value === String(appointment.service_id))) {
+        serviceSelect.add(new Option(appointment.service_name || 'Current service', appointment.service_id));
     }
+    serviceSelect.value = appointment.service_id || '';
+    document.getElementById('scheduleAppointmentId').value = appointment.id;
+    document.getElementById('scheduleAppointmentDate').value = appointment.date || '';
+    document.getElementById('scheduleAppointmentDate').min = new Date().toISOString().slice(0, 10);
+    document.getElementById('scheduleAppointmentTime').value = appointment.time
+        ? String(appointment.time).slice(0, 5)
+        : '';
+    document.getElementById('scheduleAppointmentNotes').value = appointment.concern || '';
+    dialog.showModal();
+}
 
+async function submitAppointmentSchedule(event) {
+    event.preventDefault();
+    const appointmentId = Number(document.getElementById('scheduleAppointmentId').value);
+    const serviceValue = document.getElementById('scheduleAppointmentService').value;
+    const data = {
+        id: appointmentId,
+        status: 'Approved',
+        service_id: serviceValue ? Number(serviceValue) : null,
+        date: document.getElementById('scheduleAppointmentDate').value,
+        time: document.getElementById('scheduleAppointmentTime').value,
+        concern: document.getElementById('scheduleAppointmentNotes').value.trim()
+    };
     try {
-        const res = await fetch('api/appointments.php', {
-            credentials: 'same-origin', method: 'PUT',
+        const response = await fetch('api/appointments.php', {
+            method: 'PUT',
+            credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id: selectedAppointmentId, name, student_id: id, date, time, concern })
+            body: JSON.stringify(data)
         });
-        const result = await res.json();
-        if (!res.ok) throw new Error(result.error || result.message || 'Failed');
-        showSuccess('Appointment updated');
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.error || 'Unable to schedule appointment.');
+        document.getElementById('appointmentScheduleDialog').close();
         await loadData();
-        clearAppointmentForm();
-    } catch (e) { showError(e.message); }
-}
-
-function editAppointment(id) {
-    const a = appointments.find(a => a.id == id);
-    if (!a) { showWarning('Not found'); return; }
-    if (role !== 'admin' && a.student_id !== studentId) { showWarning('Unauthorized'); return; }
-
-    selectedAppointmentId = id;
-    document.getElementById('appointmentDate').value = a.date;
-    document.getElementById('appointmentTime').value = a.time;
-    document.getElementById('concern').value         = a.concern;
-
-    if (role !== 'admin') {
-        const si = document.getElementById('studentIdInput');
-        if (si) si.value = a.student_id;
+        showSuccess('Appointment scheduled.');
+    } catch (error) {
+        showError(error.message);
     }
-
-    setAppointmentMode(true);
-    window.scrollTo(0, 0);
 }
 
 async function deleteAppointment(id) {
     const a = appointments.find(a => a.id == id);
     if (!a) { showWarning('Not found'); return; }
-    if (role !== 'admin' && a.student_id !== studentId) { showWarning('Unauthorized'); return; }
-    if (!confirm(`Delete appointment on ${formatDate(a.date)}?`)) return;
+    if (!isClinicStaff() && (a.student_id !== studentId || a.status !== 'Pending')) { showWarning('You can only withdraw your own pending requests.'); return; }
+    const confirmation = isClinicStaff()
+        ? 'Permanently remove this appointment record?'
+        : 'Withdraw this pending appointment request?';
+    if (!confirm(confirmation)) return;
 
     try {
         const res = await fetch(`api/appointments.php?id=${id}`, { credentials: 'same-origin', method: 'DELETE' });
         const result = await res.json();
         if (!res.ok) throw new Error(result.error || result.message || 'Failed');
-        showSuccess('Appointment deleted');
+        showSuccess(isClinicStaff() ? 'Appointment removed.' : 'Appointment request withdrawn.');
         await loadData();
         clearAppointmentForm();
     } catch (e) { showError(e.message); }
 }
 
 async function updateAppointmentStatus(id, status) {
-    if (role !== 'admin') { showError('Unauthorized'); return; }
-    const adminNotes = status === 'Rejected' ? (prompt('Reason for rejection (optional):') || '') : '';
+    if (!isClinicStaff() || status !== 'Rejected') { showError('Unauthorized'); return; }
+    const adminNotes = prompt('Reason for rejection (optional):') || '';
 
     try {
         const res = await fetch('api/appointments.php', {
@@ -1209,29 +1486,116 @@ function renderAppointmentTable() {
     if (!tbody) return;
     tbody.innerHTML = '';
 
-    const list = role === 'admin' ? appointments : appointments.filter(a => a.student_id === studentId);
-    const isAdmin = role === 'admin';
+    const list = isClinicStaff() ? appointments : appointments.filter(a => a.student_id === studentId);
+    const isStaff = isClinicStaff();
 
     if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="${isAdmin ? 7 : 5}" style="text-align:center;padding:20px;">No appointments found</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${isStaff ? 8 : 5}" style="text-align:center;padding:20px;">No appointment requests found</td></tr>`;
         return;
     }
 
     list.forEach(a => {
-        const canEdit = role === 'admin' || (a.student_id === studentId && a.status === 'Pending');
-        let btns = '';
-        if (canEdit) btns += `<button class="edit" onclick="editAppointment(${a.id})">Edit</button> <button class="delete" onclick="deleteAppointment(${a.id})">Delete</button> `;
-        if (isAdmin && a.status === 'Pending') btns += `<button class="approve" onclick="updateAppointmentStatus(${a.id},'Approved')">Approve</button> <button class="reject" onclick="updateAppointmentStatus(${a.id},'Rejected')">Reject</button>`;
-
-        const statusClass = a.status === 'Approved' ? 'resolved' : a.status === 'Rejected' ? 'error' : 'pending';
-        const badge = `<span class="status-badge ${statusClass}">${a.status}</span>`;
         const tr = document.createElement('tr');
+        const service = a.service_name || (a.date ? (a.concern || 'Existing appointment') : 'Needs clinic guidance');
+        const date = a.date ? formatDate(a.date) : 'Awaiting nurse scheduling';
+        const time = a.time ? formatTime(a.time) : '—';
+        const statusClass = a.status === 'Approved' ? 'resolved' : a.status === 'Rejected' ? 'error' : 'pending';
 
-        tr.innerHTML = isAdmin
-            ? `<td>${escapeHtml(a.name || '')}</td><td>${escapeHtml(a.student_id || '')}</td><td>${escapeHtml(formatDate(a.date))}</td><td>${escapeHtml(formatTime(a.time))}</td><td>${escapeHtml(a.concern || '')}</td><td>${badge}</td><td>${btns}</td>`
-            : `<td>${escapeHtml(formatDate(a.date))}</td><td>${escapeHtml(formatTime(a.time))}</td><td>${escapeHtml(a.concern || '')}</td><td>${badge}</td><td>${btns}</td>`;
+        if (isStaff) {
+            [a.name || '', a.student_id || '', service, date, time, a.concern || ''].forEach(value => {
+                tr.insertCell().textContent = value;
+            });
+        } else {
+            [service, date, time].forEach(value => tr.insertCell().textContent = value);
+        }
+
+        const statusCell = tr.insertCell();
+        const badge = document.createElement('span');
+        badge.className = `status-badge ${statusClass}`;
+        badge.textContent = a.status || 'Pending';
+        statusCell.appendChild(badge);
+
+        const actions = tr.insertCell();
+        if (isStaff) {
+            const profileButton = document.createElement('button');
+            profileButton.type = 'button';
+            profileButton.className = 'edit';
+            profileButton.textContent = 'View profile';
+            profileButton.addEventListener('click', () => viewStudentProfile(a.student_id));
+            actions.appendChild(profileButton);
+
+            if (a.status !== 'Rejected') {
+                const scheduleButton = document.createElement('button');
+                scheduleButton.type = 'button';
+                scheduleButton.className = 'approve';
+                scheduleButton.textContent = a.status === 'Approved' ? 'Reschedule' : 'Schedule';
+                scheduleButton.addEventListener('click', () => openScheduleAppointment(a.id));
+                actions.append(document.createTextNode(' '), scheduleButton);
+            }
+            if (a.status === 'Pending') {
+                const rejectButton = document.createElement('button');
+                rejectButton.type = 'button';
+                rejectButton.className = 'reject';
+                rejectButton.textContent = 'Reject';
+                rejectButton.addEventListener('click', () => updateAppointmentStatus(a.id, 'Rejected'));
+                actions.append(document.createTextNode(' '), rejectButton);
+            }
+            const deleteButton = document.createElement('button');
+            deleteButton.type = 'button';
+            deleteButton.className = 'delete';
+            deleteButton.textContent = 'Delete';
+            deleteButton.addEventListener('click', () => deleteAppointment(a.id));
+            actions.append(document.createTextNode(' '), deleteButton);
+        } else if (a.status === 'Pending') {
+            const withdrawButton = document.createElement('button');
+            withdrawButton.type = 'button';
+            withdrawButton.className = 'delete';
+            withdrawButton.textContent = 'Withdraw';
+            withdrawButton.addEventListener('click', () => deleteAppointment(a.id));
+            actions.appendChild(withdrawButton);
+        }
         tbody.appendChild(tr);
     });
+}
+
+async function viewStudentProfile(id) {
+    if (!isClinicStaff() || !id) return;
+    try {
+        const response = await fetch(`api/student_profile.php?student_id=${encodeURIComponent(id)}`, {
+            credentials: 'same-origin',
+            cache: 'no-store'
+        });
+        const result = await response.json();
+        const profile = Array.isArray(result) ? result[0] : result;
+        if (!response.ok || !profile || profile.error) {
+            throw new Error(profile?.error || 'Unable to load student profile.');
+        }
+
+        document.getElementById('studentProfileTitle').textContent = `Student Profile — ${profile.name || profile.student_id}`;
+        const details = document.getElementById('studentProfileDetails');
+        details.replaceChildren();
+        [
+            ['Student ID', profile.student_id],
+            ['Program', profile.course],
+            ['Year level', profile.year_level],
+            ['Section', profile.section],
+            ['Shift', profile.shift],
+            ['Contact number', profile.contact_number],
+            ['Email', profile.email_address],
+            ['Allergies', profile.allergies],
+            ['Medications', profile.medications],
+            ['Medical conditions', profile.medical_conditions]
+        ].forEach(([label, value]) => {
+            const term = document.createElement('dt');
+            term.textContent = label;
+            const description = document.createElement('dd');
+            description.textContent = value === null || value === '' ? 'Not provided' : String(value);
+            details.append(term, description);
+        });
+        document.getElementById('studentProfileDialog').showModal();
+    } catch (error) {
+        showError(error.message);
+    }
 }
 
 // ============================================================================
@@ -1276,13 +1640,35 @@ async function init() {
     }
 
     const page = window.location.pathname.split('/').pop();
-    if (role === 'admin'   && page === 'student-dashboard.html') { window.location.href = 'admin-dashboard.html'; return; }
-    if (role === 'student' && page === 'admin-dashboard.html')   { window.location.href = 'student-dashboard.html'; return; }
+    if (isClinicStaff() && page === 'student-dashboard.html') { window.location.href = 'admin-dashboard.html'; return; }
+    if (role === 'student' && page === 'admin-dashboard.html') { window.location.href = 'student-dashboard.html'; return; }
 
     if (role !== 'admin') document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
+    if (role === 'nurse') {
+        document.title = 'Nurse Dashboard - CTU E-Clinic';
+        document.getElementById('staffDashboardTitle').textContent = 'E-Clinic Nurse';
+        document.getElementById('staffDashboardEyebrow').textContent = 'Nurse Workspace';
+        document.getElementById('staffDashboardSubtitle').textContent = 'Review service requests, schedule appointments, publish services, and respond to students.';
+    } else if (role === 'admin') {
+        document.title = 'Admin Dashboard - CTU E-Clinic';
+        document.getElementById('staffDashboardTitle').textContent = 'E-Clinic Admin';
+        document.getElementById('staffDashboardEyebrow').textContent = 'Administrator Workspace';
+        document.getElementById('staffDashboardSubtitle').textContent = 'Manage student accounts and oversee clinic operations.';
+    }
 
     setStudentFormMode(false);
-    setAppointmentMode(false);
+    setClinicServiceAvailabilityFields();
+    document.getElementById('clinicServiceForm')?.addEventListener('submit', saveClinicService);
+    document.getElementById('clinicServiceAvailability')?.addEventListener('change', setClinicServiceAvailabilityFields);
+    document.getElementById('clinicServiceCancelEdit')?.addEventListener('click', clearClinicServiceForm);
+    document.getElementById('nurseAccountForm')?.addEventListener('submit', createNurseAccount);
+    document.getElementById('appointmentScheduleForm')?.addEventListener('submit', submitAppointmentSchedule);
+    document.getElementById('closeScheduleAppointment')?.addEventListener('click', () => {
+        document.getElementById('appointmentScheduleDialog')?.close();
+    });
+    document.getElementById('closeStudentProfile')?.addEventListener('click', () => {
+        document.getElementById('studentProfileDialog')?.close();
+    });
 
     // *** FIX: Fill student ID fields right now, before any API call ***
     prefillStudentIdFields();
@@ -1298,6 +1684,13 @@ async function init() {
     });
 
     await loadData();
+    if (role === 'admin') {
+        try {
+            await loadNurseAccounts();
+        } catch (error) {
+            showError(error.message);
+        }
+    }
     window.initComplete = true;
 }
 
@@ -1319,11 +1712,9 @@ window.updateStudent           = updateStudent;
 window.editStudent             = editStudent;
 window.deleteStudent           = deleteStudent;
 window.saveAppointment         = saveAppointment;
-window.addAppointment          = addAppointment;
-window.updateAppointment       = updateAppointment;
-window.editAppointment         = editAppointment;
 window.deleteAppointment       = deleteAppointment;
 window.updateAppointmentStatus = updateAppointmentStatus;
+window.openScheduleAppointment = openScheduleAppointment;
 window.clearStudentForm        = clearStudentForm;
 window.clearAppointmentForm    = clearAppointmentForm;
 window.clearStudentInfoForm    = clearStudentInfoForm;

@@ -154,7 +154,7 @@ if ($action === 'reset') {
 }
 
 if ($action === 'change') {
-    if ($sessionRole !== 'student') {
+    if (!in_array($sessionRole, ['admin', 'nurse', 'student'], true)) {
         http_response_code(403);
         echo json_encode(['error' => 'Unauthorized']);
         exit;
@@ -187,7 +187,7 @@ if ($action === 'change') {
                     WHEN password_reset_expires_at IS NULL OR password_reset_expires_at <= NOW()
                     THEN 1 ELSE 0
                 END AS reset_expired
-         FROM users WHERE id = ? AND role = 'student'"
+         FROM users WHERE id = ?"
     );
     $userStmt->execute([$_SESSION['user_id']]);
     $user = $userStmt->fetch();
@@ -230,7 +230,7 @@ if ($action === 'change') {
     $update = $pdo->prepare(
         "UPDATE users
          SET password = ?, must_change_password = 0, password_reset_expires_at = NULL
-         WHERE id = ? AND role = 'student'"
+         WHERE id = ?"
     );
     $update->execute([$passwordHash, $_SESSION['user_id']]);
 

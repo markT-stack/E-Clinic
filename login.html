@@ -324,9 +324,11 @@
             sessionStorage.removeItem("passwordChangeRequired");
             sessionStorage.removeItem("passwordChangeExpired");
             // Redirect based on user role
-            const redirectUrl = result.role === 'admin'
-              ? "admin-dashboard.html?fresh=pro-dashboard-3"
-              : "student-dashboard.html?fresh=pro-dashboard-3";
+            const redirectUrl = result.role === 'student'
+              ? "student-dashboard.html?fresh=pro-dashboard-3"
+              : result.role === 'nurse'
+                ? "admin-dashboard.html?fresh=pro-dashboard-3#appointments"
+                : "admin-dashboard.html?fresh=pro-dashboard-3#students";
             window.location.replace(redirectUrl);
           } else {
             loginErrorMsg.textContent = result.message || result.error || "Login failed";
@@ -378,9 +380,9 @@
 
           sessionStorage.removeItem("passwordChangeRequired");
           sessionStorage.removeItem("passwordChangeExpired");
-          const redirectUrl = sessionStorage.getItem("role") === "admin"
-            ? "admin-dashboard.html"
-            : "student-dashboard.html";
+          const redirectUrl = sessionStorage.getItem("role") === "student"
+            ? "student-dashboard.html"
+            : "admin-dashboard.html";
           window.location.replace(redirectUrl);
         } catch (error) {
           errorMessage.textContent = "Error: " + error.message;

@@ -1,18 +1,19 @@
 # CTU E-Clinic - XAMPP Setup Guide
 
 ## Overview
-This is a professional E-Clinic website system for Cebu Technological University, featuring role-based dashboards for both administrators and students.
+This is a professional E-Clinic website system for Cebu Technological University, featuring role-based access for administrators, nurses, and students.
 
 ## System Architecture
 
-### Two User Roles
-1. **Admin** - Full system access, can manage students, appointments, and queries
-2. **Student** - Limited access, can manage own appointments and medical information
+### User Roles
+1. **Admin** - Full system access, including management of student records and password resets
+2. **Nurse** - Manages services, appointment requests, and clinic queries, and can view student profiles from appointment requests; student-account management and password resets remain Admin-only
+3. **Student** - Manages their own profile and requests currently published services; clinic staff assign appointment dates and times
 
 ### Login Flow
 - Users log in via `login.html`
 - Upon successful login, they are redirected based on their role:
-  - Admin → `admin-dashboard.html`
+  - Admin or Nurse → `admin-dashboard.html` (the workspace adapts to the signed-in role)
   - Student → `student-dashboard.html`
 
 ## Directory Structure
@@ -29,6 +30,7 @@ CTU-E-Clinic/
 ├── script-enhanced.js        # Enhanced JavaScript (notifications, validation)
 └── api/
     ├── create_tables.sql    # Database table creation script
+    ├── migrate_nurse_and_services.sql # Existing database role/service migration
     ├── migrate_query_messages.sql # Existing database chat migration
     ├── config.php           # Database configuration
     ├── login.php            # Login API endpoint
@@ -54,6 +56,18 @@ CTU-E-Clinic/
 The seeded admin credentials are username `admin` and password `admin1232026`. Student accounts are created through **Sign Up**, using a student ID already present in the database's `students` table. The signup endpoint stores a password hash in MySQL; the login endpoint verifies it and starts the PHP session used by protected APIs, including the clinic assistant.
 
 For an existing `eclinic` database, import `api/migrate_query_messages.sql` once through phpMyAdmin to add the chat message table. Existing query text and responses are carried into the conversation history when opened. Chat updates use polling while the panel is open; no WebSocket server is required.
+
+### Nurse role, services, and appointment requests
+
+New databases imported from `api/create_tables.sql` include Nurse access and clinic services. For an existing database:
+
+1. Back up the `eclinic` database.
+2. Ensure `api/migrate_query_messages.sql` has been run so the `query_messages` table exists.
+3. Import `api/migrate_nurse_and_services.sql` once through phpMyAdmin. Do not run this one-time migration a second time.
+4. Sign in as Admin, open **Nurse Accounts**, and create a nurse account. Give the initial password privately; the nurse can change it under **Account Settings** after signing in.
+5. As Admin or Nurse, publish a clinic service. Services may be always available or limited to a date range; an optional daily capacity limits appointments when staff schedule them.
+
+Students can request a published service or ask clinic staff to help choose one. The request starts as **Pending** without a date or time. Nurses and Admins assign the service, date, and time; appointment scheduling checks the service period and daily capacity.
 
 ### Password recovery database setup
 
@@ -87,18 +101,18 @@ If you have set a MySQL password or changed the port, update the corresponding v
 
 ## Features
 
-### Admin Dashboard
+### Admin and Nurse Dashboard
 ✓ View clinic statistics (total students, appointments, queries, today's appointments)  
-✓ Weekly activity chart showing appointment trends  
-✓ Manage all student profiles (add, edit, delete)  
-✓ Schedule and manage appointments  
+✓ Admin manages student profiles and resets student passwords
+✓ Nurse manages clinic services, appointment requests, and scheduling
+✓ Publish services with availability windows and optional daily capacity
 ✓ View and respond to student queries  
-✓ Search student accounts and generate temporary passwords after identity verification  
+✓ Admin can create nurse accounts and generate student temporary passwords after identity verification
 ✓ Recent activity log  
 
 ### Student Dashboard
 ✓ Update personal information and medical history  
-✓ Schedule new appointments  
+✓ Request available clinic services without choosing an appointment date or time
 ✓ View appointment history  
 ✓ Submit health-related queries  
 ✓ Track query responses  
@@ -125,9 +139,14 @@ If you have set a MySQL password or changed the port, update the corresponding v
    - Click "Delete" to remove student
 
 3. **Schedule Appointments**:
-   - Click "Appointments" section
-   - Fill appointment details
-   - Click "Schedule Appointment"
+   - Open **Clinic Services** to publish current services and availability
+   - Review a student's pending request under **Appointments**
+   - Assign the confirmed service, date, and time
+
+4. **Create Nurse Accounts**:
+   - Open **Nurse Accounts**
+   - Set a unique username and initial password (at least 12 characters)
+   - Give the password to the nurse privately; the nurse should change it after signing in
 
 4. **View Queries**:
    - Check "Student Queries" section
@@ -143,8 +162,8 @@ If you have set a MySQL password or changed the port, update the corresponding v
 
 2. **Schedule Appointment**:
    - Click "My Appointments"
-   - Select date, time, and concern
-   - Click "Schedule Appointment"
+   - Choose an available service or ask the clinic for guidance
+   - Submit the request and check back for the nurse-assigned date and time
 
 3. **Submit Query**:
    - Click "My Queries"
@@ -166,9 +185,11 @@ If you have set a MySQL password or changed the port, update the corresponding v
 
 ### Appointments
 - `GET /api/appointments.php` - Get appointments
-- `POST /api/appointments.php` - Create appointment
-- `PUT /api/appointments.php` - Update appointment
-- `DELETE /api/appointments.php?id=X` - Delete appointment
+- `POST /api/appointments.php` - Student submits a service request
+- `PUT /api/appointments.php` - Clinic staff assign or reject a request
+- `DELETE /api/appointments.php?id=X` - Student withdraws a pending request; clinic staff can remove appointments
+- `GET, POST, PUT /api/clinic_services.php` - List or manage clinic services
+- `GET, POST, DELETE /api/nurse_accounts.php` - Admin-only nurse account management
 
 ## Local verification
 
@@ -176,7 +197,10 @@ If you have set a MySQL password or changed the port, update the corresponding v
 - [ ] Apache and MySQL are running in XAMPP
 - [ ] Site opened from `http://localhost/<project-folder>/login.html`
 - [ ] Admin login and student signup tested
-- [ ] Appointment and query workflows tested
+- [ ] Nurse account creation and role restrictions tested
+- [ ] Service publication and student request workflow tested
+- [ ] Staff scheduling and daily service capacity tested
+- [ ] Query workflow tested
 
 ## Security Notes
 

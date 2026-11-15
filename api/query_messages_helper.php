@@ -13,11 +13,11 @@ function addLegacyQueryMessages(PDO $pdo, array $query): void
         $query['submitted_at']
     ]);
 
-    $adminCount = $pdo->prepare(
-        "SELECT COUNT(*) FROM query_messages WHERE query_id = ? AND sender_role = 'admin'"
+    $staffCount = $pdo->prepare(
+        "SELECT COUNT(*) FROM query_messages WHERE query_id = ? AND sender_role IN ('admin', 'nurse')"
     );
-    $adminCount->execute([$query['id']]);
-    if ((int) $adminCount->fetchColumn() === 0 && trim((string) $query['response']) !== '') {
+    $staffCount->execute([$query['id']]);
+    if ((int) $staffCount->fetchColumn() === 0 && trim((string) $query['response']) !== '') {
         $response = $pdo->prepare(
             "INSERT IGNORE INTO query_messages
                 (query_id, sender_role, sender_name, message, created_at, legacy_key)

@@ -8,13 +8,7 @@ requirePasswordChangeComplete($pdo);
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
 
-if (!isset($_SESSION['user_id']) || !in_array($_SESSION['role'] ?? '', ['admin', 'student'], true)) {
-    http_response_code(403);
-    echo json_encode(['error' => 'Unauthorized']);
-    exit;
-}
-
-$role = $_SESSION['role'];
+$role = requireRole(['admin', 'nurse', 'student']);
 
 function fetchAuthorizedQuery(PDO $pdo, int $queryId, string $role, $sessionStudentId): array
 {
@@ -27,7 +21,7 @@ function fetchAuthorizedQuery(PDO $pdo, int $queryId, string $role, $sessionStud
         exit;
     }
 
-    if ($role !== 'admin' && (string) $query['student_id'] !== (string) $sessionStudentId) {
+    if (!isClinicStaffRole($role) && (string) $query['student_id'] !== (string) $sessionStudentId) {
         http_response_code(403);
         echo json_encode(['error' => 'Unauthorized']);
         exit;
@@ -88,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             echo json_encode(['success' => false, 'message' => 'Query not found']);
             exit;
         }
-        if ($role !== 'admin' && (string) $query['student_id'] !== (string) ($_SESSION['student_id'] ?? '')) {
+        if (!isClinicStaffRole($role) && (string) $query['student_id'] !== (string) ($_SESSION['student_id'] ?? '')) {
             $pdo->rollBack();
             http_response_code(403);
             echo json_encode(['error' => 'Unauthorized']);
@@ -96,7 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         addLegacyQueryMessages($pdo, $query);
-        $senderName = $role === 'admin' ? 'Clinic Staff' : $query['student_name'];
+        $senderName = isClinicStaffRole($role) ? 'Clinic Staff' : $query['student_name'];
         $insert = $pdo->prepare(
             "INSERT INTO query_messages (query_id, sender_role, sender_name, message)
              VALUES (?, ?, ?, ?)"
@@ -104,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $insert->execute([$queryId, $role, $senderName, $message]);
         $messageId = $pdo->lastInsertId();
 
-        if ($role === 'admin') {
+        if (isClinicStaffRole($role)) {
             $update = $pdo->prepare("UPDATE queries SET response = ? WHERE id = ?");
             $update->execute([$message, $queryId]);
         } else {
