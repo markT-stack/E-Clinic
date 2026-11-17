@@ -242,11 +242,10 @@
         if (!resetExpired) document.getElementById("forcedNewPassword").focus();
       }
 
-      if (sessionStorage.getItem("passwordChangeRequired") === "true") {
+      if (sessionStorage.getItem("passwordChangeRequired") === "true"
+          && sessionStorage.getItem("passwordChangeExpired") === "true") {
         showPasswordResetForm(
-          sessionStorage.getItem("passwordChangeExpired") === "true"
-            ? "Your temporary password has expired. Contact the clinic to request another reset."
-            : "Your temporary password was accepted. Set a new password to continue."
+          "Your temporary password has expired. Contact the clinic to request another reset."
         );
       }
 
@@ -316,9 +315,9 @@
             sessionStorage.setItem("role", result.role);
             sessionStorage.setItem("studentId", result.student_id || '');
             if (result.must_change_password) {
-              sessionStorage.setItem("passwordChangeRequired", "true");
+              sessionStorage.removeItem("passwordChangeRequired");
               sessionStorage.removeItem("passwordChangeExpired");
-              showPasswordResetForm("Your temporary password was accepted. Set a new password to continue.");
+              window.location.replace("change_password.php");
               return;
             }
             sessionStorage.removeItem("passwordChangeRequired");

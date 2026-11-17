@@ -504,6 +504,9 @@ async function sendQueryMessage(event) {
         await loadQueries();
         renderQueriesTable();
         updateDashboard();
+        if (isClinicStaff() && !result.notification_sent) {
+            setQueryChatStatus('Message sent, but the student email could not be sent.', true);
+        }
         input.focus();
     } catch (error) {
         if (generation !== queryChatGeneration || queryId !== activeQueryId) return;
@@ -758,6 +761,9 @@ async function resetStudentPassword(account) {
         document.getElementById('temporaryPasswordValue').textContent = result.temporary_password;
         document.getElementById('temporaryPasswordNotice').hidden = false;
         setPasswordResetStatus(`Temporary password created for ${account.name}.`);
+        if (!result.notification_sent) {
+            showWarning('Temporary password created, but the email could not be sent. Give the password to the student privately.');
+        }
         document.getElementById('temporaryPasswordNotice').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } catch (error) {
         setPasswordResetStatus(error.message || 'Password reset failed.', true);
@@ -1439,7 +1445,11 @@ async function submitAppointmentSchedule(event) {
         if (!response.ok || !result.success) throw new Error(result.error || 'Unable to schedule appointment.');
         document.getElementById('appointmentScheduleDialog').close();
         await loadData();
-        showSuccess('Appointment scheduled.');
+        if (result.notification_sent) {
+            showSuccess('Appointment scheduled and student notified.');
+        } else {
+            showWarning('Appointment scheduled, but the student email could not be sent. Check the email address and SMTP configuration.');
+        }
     } catch (error) {
         showError(error.message);
     }
@@ -1466,7 +1476,7 @@ async function deleteAppointment(id) {
 
 async function updateAppointmentStatus(id, status) {
     if (!isClinicStaff() || status !== 'Rejected') { showError('Unauthorized'); return; }
-    const adminNotes = prompt('Reason for rejection (optional):') || '';
+    const adminNotes = prompt('Administrative reason for rejection (optional). Do not include medical or sensitive details:') || '';
 
     try {
         const res = await fetch('api/appointments.php', {
@@ -1476,7 +1486,11 @@ async function updateAppointmentStatus(id, status) {
         });
         const result = await res.json();
         if (!res.ok) throw new Error(result.error || result.message || 'Failed');
-        showSuccess(`Appointment ${status.toLowerCase()}`);
+        if (result.notification_sent) {
+            showSuccess(`Appointment ${status.toLowerCase()} and student notified.`);
+        } else {
+            showWarning(`Appointment ${status.toLowerCase()}, but the student email could not be sent. Check the email address and SMTP configuration.`);
+        }
         await loadData();
     } catch (e) { showError(e.message); }
 }

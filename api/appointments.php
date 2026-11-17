@@ -1,5 +1,6 @@
 <?php
 require 'config.php';
+require_once __DIR__ . '/../includes/notify.php';
 session_start();
 require_once __DIR__ . '/auth_helpers.php';
 requirePasswordChangeComplete($pdo);
@@ -247,7 +248,56 @@ if ($method === 'PUT') {
         $update->execute([$serviceId, $concern, $status, $adminNotes, $id]);
     }
 
-    echo json_encode(['success' => true]);
+    $studentName = 'Student';
+    $studentEmail = '';
+    try {
+        $studentStmt = $pdo->prepare(
+            'SELECT s.name, sp.email_address
+             FROM students s
+             LEFT JOIN student_profiles sp ON sp.student_id = s.student_id
+             WHERE s.student_id = ?'
+        );
+        $studentStmt->execute([$appointment['student_id']]);
+        $student = $studentStmt->fetch();
+        if ($student) {
+            $studentName = (string) $student['name'];
+            $studentEmail = (string) ($student['email_address'] ?? '');
+        }
+    } catch (PDOException $error) {
+        error_log('Appointment notification contact lookup failed: ' . $error->getMessage());
+    }
+
+    $escapedName = htmlspecialchars($studentName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    if ($status === 'Approved') {
+        $escapedDate = htmlspecialchars(date('F j, Y', strtotime((string) $date)), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $escapedTime = htmlspecialchars(date('g:i A', strtotime((string) $time)), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $subject = 'Appointment Confirmed';
+        $body = '<p>Hello ' . $escapedName . ',</p>'
+            . '<p>Your clinic appointment has been scheduled.</p>'
+            . '<p>Date: <strong>' . $escapedDate . '</strong><br>'
+            . 'Time: <strong>' . $escapedTime . '</strong></p>'
+            . '<p>Sign in to the CTU E-Clinic dashboard for details.</p>';
+        $notificationType = 'appointment_approved';
+    } else {
+        $rejectionReason = trim($adminNotes) !== '' ? $adminNotes : 'No reason was provided.';
+        $escapedReason = nl2br(htmlspecialchars($rejectionReason, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+        $subject = 'Appointment Update';
+        $body = '<p>Hello ' . $escapedName . ',</p>'
+            . '<p>Your appointment request was rejected.</p>'
+            . '<p>Reason: ' . $escapedReason . '</p>'
+            . '<p>Sign in to the CTU E-Clinic dashboard for details.</p>';
+        $notificationType = 'appointment_rejected';
+    }
+
+    $notificationSent = sendNotification(
+        $pdo,
+        (string) $appointment['student_id'],
+        $studentEmail,
+        $subject,
+        $body,
+        $notificationType
+    );
+    echo json_encode(['success' => true, 'notification_sent' => $notificationSent]);
     exit;
 }
 

@@ -306,7 +306,7 @@ body {
 
 .chatbot-close {
     border: none;
-    background: rgba(255, 255, 255, 0.12);
+    background: rgba(240, 11, 11, 0);
     color: white;
     width: 34px;
     height: 34px;
@@ -314,6 +314,12 @@ body {
     font-size: 24px;
     line-height: 1;
     cursor: pointer;
+    position: relative;
+    top: -10px;
+}
+
+.chatbot-close:hover{
+    background: rgba(240, 11, 11, 0);
 }
 
 .chatbot-suggestions {

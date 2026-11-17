@@ -1,5 +1,6 @@
 <?php
 require 'config.php';
+require_once __DIR__ . '/../includes/notify.php';
 session_start();
 
 header('Content-Type: application/json');
@@ -94,7 +95,11 @@ if ($action === 'reset') {
     }
 
     $accountStmt = $pdo->prepare(
-        "SELECT id, student_id FROM users WHERE id = ? AND role = 'student'"
+        "SELECT u.id, u.student_id, s.name, sp.email_address
+         FROM users u
+         LEFT JOIN students s ON s.student_id = u.student_id
+         LEFT JOIN student_profiles sp ON sp.student_id = u.student_id
+         WHERE u.id = ? AND u.role = 'student'"
     );
     $accountStmt->execute([$userId]);
     $account = $accountStmt->fetch();
@@ -105,7 +110,7 @@ if ($action === 'reset') {
     }
 
     try {
-        $temporaryPassword = rtrim(strtr(base64_encode(random_bytes(18)), '+/', '-_'), '=');
+        $temporaryPassword = bin2hex(random_bytes(16));
     } catch (Exception $error) {
         error_log('Temporary password generation failed: ' . $error->getMessage());
         http_response_code(500);
@@ -125,7 +130,7 @@ if ($action === 'reset') {
         $update = $pdo->prepare(
             "UPDATE users
              SET password = ?, must_change_password = 1,
-                 password_reset_expires_at = DATE_ADD(NOW(), INTERVAL 24 HOUR)
+                 password_reset_expires_at = DATE_ADD(NOW(), INTERVAL 1 HOUR)
              WHERE id = ? AND role = 'student'"
         );
         $update->execute([$passwordHash, $userId]);
@@ -137,10 +142,24 @@ if ($action === 'reset') {
         $audit->execute([$_SESSION['user_id'], $userId]);
         $pdo->commit();
 
+        $escapedName = htmlspecialchars((string) ($account['name'] ?? 'Student'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $escapedPassword = htmlspecialchars($temporaryPassword, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $notificationSent = sendNotification(
+            $pdo,
+            (string) $account['student_id'],
+            (string) ($account['email_address'] ?? ''),
+            'CTU E-Clinic temporary password',
+            '<p>Hello ' . $escapedName . ',</p>'
+                . '<p>Your temporary password is: <strong>' . $escapedPassword . '</strong></p>'
+                . '<p>It expires in 1 hour. Sign in and change it immediately.</p>',
+            'temporary_password'
+        );
+
         echo json_encode([
             'success' => true,
             'temporary_password' => $temporaryPassword,
-            'expires_in_hours' => 24
+            'expires_in_hours' => 1,
+            'notification_sent' => $notificationSent
         ]);
     } catch (PDOException $error) {
         if ($pdo->inTransaction()) {

@@ -1,6 +1,7 @@
 <?php
 require 'config.php';
 require_once __DIR__ . '/query_messages_helper.php';
+require_once __DIR__ . '/../includes/notify.php';
 session_start();
 require_once __DIR__ . '/auth_helpers.php';
 requirePasswordChangeComplete($pdo);
@@ -109,7 +110,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $pdo->commit();
-        echo json_encode(['success' => true, 'id' => $messageId]);
+        $notificationSent = false;
+        if (isClinicStaffRole($role)) {
+            $studentEmail = '';
+            try {
+                $emailStmt = $pdo->prepare(
+                    'SELECT email_address FROM student_profiles WHERE student_id = ?'
+                );
+                $emailStmt->execute([$query['student_id']]);
+                $studentEmail = (string) ($emailStmt->fetchColumn() ?: '');
+            } catch (PDOException $error) {
+                error_log('Query reply notification contact lookup failed: ' . $error->getMessage());
+            }
+            $notificationSent = sendNotification(
+                $pdo,
+                (string) $query['student_id'],
+                $studentEmail,
+                'New Reply from Clinic',
+                '<p>A clinic staff member replied to your query.</p>'
+                    . '<p>Sign in to the CTU E-Clinic dashboard to read the reply.</p>',
+                'query_reply'
+            );
+        }
+        echo json_encode([
+            'success' => true,
+            'id' => $messageId,
+            'notification_sent' => $notificationSent
+        ]);
     } catch (PDOException $error) {
         if ($pdo->inTransaction()) {
             $pdo->rollBack();

@@ -32,6 +32,7 @@ CTU-E-Clinic/
     ├── create_tables.sql    # Database table creation script
     ├── migrate_nurse_and_services.sql # Existing database role/service migration
     ├── migrate_query_messages.sql # Existing database chat migration
+    ├── migrate_email_notifications.sql # Email delivery log migration
     ├── config.php           # Database configuration
     ├── login.php            # Login API endpoint
     ├── logout.php           # Logout API endpoint
@@ -77,7 +78,7 @@ New databases imported from `api/create_tables.sql` already include password rec
 2. Select the `eclinic` database and import `api/migrate_password_reset.sql` once.
 3. If phpMyAdmin reports an error, stop and check whether either password-reset column or the `password_reset_audit` table already exists before retrying; this migration is intended to run once.
 
-Students request a reset in person. An administrator verifies the student's identity, searches by name or student ID in **Password Resets**, and gives the generated temporary password to the student privately. It expires after 24 hours and requires a password change at next login. No email service is required. Signed-in students can change their password from **Account Settings → Password & Security**.
+Students request a reset in person. An administrator verifies the student's identity and searches by name or student ID in **Password Resets**. The system emails the temporary password, which expires after one hour and requires a password change before the student can access the portal. Signed-in students can change their password from **Account Settings → Password & Security**.
 
 ### Student signup and profile fields
 
@@ -98,6 +99,20 @@ Password: (empty by default in XAMPP)
 ```
 
 If you have set a MySQL password or changed the port, update the corresponding values in `api/config.php`. Keep AI provider keys in the local, git-ignored `api/secret.php` file; never add keys to frontend files or commit them.
+
+### Email notifications
+
+The app uses the manually installed PHPMailer files in `api/` and Gmail-compatible SMTP settings in `config/mail.php`. That file is git-ignored; configure it locally and never commit real SMTP credentials. A placeholder template is provided in `config/mail.example.php`.
+
+For an existing database, back it up and import `api/migrate_email_notifications.sql` once through phpMyAdmin. New databases already create the `notifications` table in `api/create_tables.sql`. The existing `users.must_change_password` and `users.password_reset_expires_at` columns are reused; no extra temporary-expiration column is needed.
+
+1. Copy `config/mail.example.php` to `config/mail.php`, then enter your Gmail address and Google app password in the local copy. Enable two-step verification and create an app password; do not use your regular Gmail password.
+2. Set `from_email` to the sender address authorized for that SMTP account. The defaults use `smtp.gmail.com`, port `587`, and STARTTLS.
+3. Ensure student email addresses are saved under **My Information**.
+4. From the project directory, run `C:\xampp\php\php.exe test_mail.php recipient@example.com` to test SMTP with XAMPP's PHP and OpenSSL. Do not expose the test script through a public web server; it only runs from the command line.
+5. Test appointment approval/rejection, a staff query reply, and a temporary password reset. The email contains no query text or medical history; keep rejection reasons administrative and do not enter medical details there.
+
+Each event records a `sent` or `failed` attempt in `notifications`. An email delivery failure does not roll back the completed action; staff see a warning in the dashboard and should continue to check the portal.
 
 ## Features
 

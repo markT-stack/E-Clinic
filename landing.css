@@ -531,9 +531,9 @@ body {
     .hero {
         min-height: 780px;
         padding-top: 170px;
-        background:
-            linear-gradient(180deg, rgba(4, 38, 52, 0.92) 0%, rgba(4, 38, 52, 0.76) 58%, rgba(4, 38, 52, 0.35) 100%),
-            url("ChatGPT Image Mar 31, 2026, 10_26_40 AM.png") center / cover no-repeat;
+        background: linear-gradient(180deg, rgba(4, 38, 52, 0.92) 0%, rgba(4, 38, 52, 0.76) 58%, rgba(4, 38, 52, 0.35) 100%),
+                    url("ChatGPT Image Mar 31, 2026, 10_26_40 AM.png") center / cover no-repeat;
+
     }
 
     .features-grid,
