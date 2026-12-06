@@ -3,20 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Dashboard - CTU E-Clinic</title>
-    <link rel="stylesheet" href="style.css?v=nurse-services-1" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <title>Student Portal - CTU E-Clinic</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="style.css?v=aegis-1" />
 </head>
-<body>
+<body class="aegis-focused">
     <div class="dashboard">
       <aside class="sidebar">
         <div class="logo" onclick="window.location.href = 'student-dashboard.html'">
           <img src="CTU Logo (Cebu Technological University).jpg" alt="CTU Logo" />
-          <h2>E-Clinic</h2>
+          <div>
+            <h2>CTU E-Clinic</h2>
+            <span class="logo-sub">Student OS</span>
+          </div>
         </div>
 
+        <div class="nav-group-label">Care Workspace</div>
         <ul class="menu">
-          <li><a href="#myinfo"><span class="menu-icon" aria-hidden="true"><i class="fa-solid fa-id-card"></i></span><span>My Information</span></a></li>
+          <li><a href="#myinfo" class="is-active"><span class="menu-icon" aria-hidden="true"><i class="fa-solid fa-id-card"></i></span><span>My Information</span></a></li>
           <li><a href="#appointments"><span class="menu-icon" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></span><span>My Appointments</span></a></li>
           <li><a href="#queries"><span class="menu-icon" aria-hidden="true"><i class="fa-solid fa-comments"></i></span><span>My Queries</span></a></li>
           <li><a href="#profile"><span class="menu-icon" aria-hidden="true"><i class="fa-solid fa-lock"></i></span><span>Account Settings</span></a></li>
@@ -24,289 +31,344 @@
         </ul>
       </aside>
 
-      <main class="main-content">
-        <header class="page-hero" id="home">
-          <div>
-            <p class="eyebrow">Student Portal</p>
-            <h1>CTU E-Clinic</h1>
-            <p class="page-subtitle">Manage your health profile, appointments, and clinic requests in one secure place.</p>
+      <div class="workspace-column">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle navigation menu">
+              <i class="fa-solid fa-bars" aria-hidden="true"></i>
+            </button>
+            <div class="breadcrumb-pill">
+              <span>VIEW</span>
+              <strong id="activeViewLabel">My Information</strong>
+            </div>
           </div>
-          <div class="hero-panel">
-            <span class="hero-label">Clinic Desk</span>
-            <strong>Open for requests</strong>
-            <small>Appointments are reviewed by clinic staff before confirmation.</small>
+
+          <div class="topbar-right">
+            <div class="view-mode-switch" role="group" aria-label="Workspace display mode">
+              <button type="button" class="view-mode-btn is-active" data-view-mode="focused">Focused</button>
+              <button type="button" class="view-mode-btn" data-view-mode="all">All Sections</button>
+            </div>
+            <div class="user-chip">
+              <span class="user-chip-avatar"><i class="fa-solid fa-user-graduate" aria-hidden="true"></i></span>
+              <span class="user-chip-name" id="topbarUserLabel">Student</span>
+              <span class="user-role-tag" id="topbarRoleLabel">Student</span>
+            </div>
           </div>
         </header>
 
-        <div class="overview-grid" aria-label="Student dashboard overview">
-          <article class="overview-card">
-            <span class="overview-icon">ID</span>
+        <main class="main-content">
+          <header class="page-hero" id="home">
             <div>
-              <p>Profile</p>
-              <strong>Keep updated</strong>
-            </div>
-          </article>
-          <article class="overview-card">
-            <span class="overview-icon">AP</span>
-            <div>
-              <p>Appointments</p>
-              <strong>Request & track</strong>
-            </div>
-          </article>
-          <article class="overview-card">
-            <span class="overview-icon">QA</span>
-            <div>
-              <p>Queries</p>
-              <strong>Ask the clinic</strong>
-            </div>
-          </article>
-        </div>
-
-        <!-- My Information Section -->
-        <section id="myinfo">
-          <h1>My Information</h1>
-
-          <div class="student-info-form">
-            <h3>Personal Information</h3>
-            <div class="form-group">
-              <label for="firstName"><i class="fas fa-user" aria-hidden="true"></i> First Name</label>
-              <input type="text" id="firstName" maxlength="100" autocomplete="given-name" placeholder="Enter your first name" />
-            </div>
-
-            <div class="form-group">
-              <label for="lastName"><i class="fas fa-user" aria-hidden="true"></i> Last Name</label>
-              <input type="text" id="lastName" maxlength="100" autocomplete="family-name" placeholder="Enter your last name" />
-            </div>
-
-            <div class="form-group">
-              <label for="studentIdInput"><i class="fas fa-id-card" aria-hidden="true"></i> Student ID</label>
-              <input type="text" id="studentIdInput" placeholder="Your student ID" readonly />
-            </div>
-
-            <div class="form-group">
-              <label for="course"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Program</label>
-              <select id="course" required>
-                <option value="">Select your program</option>
-                <option value="BEED">BEED - Bachelor of Elementary Education</option>
-                <option value="BIT-Automotive">BIT-Automotive - Bachelor of Industrial Technology major in Automotive Technology</option>
-                <option value="BIT-Computer">BIT-Computer - Bachelor of Industrial Technology major in Computer Technology</option>
-                <option value="BIT-Electronics">BIT-Electronics - Bachelor of Industrial Technology major in Electronics Technology</option>
-                <option value="BSED-Mathematics">BSED-Mathematics - Bachelor of Secondary Education major in Mathematics</option>
-                <option value="BSFI">BSFI - Bachelor of Science in Fisheries</option>
-                <option value="BSHM">BSHM - Bachelor of Science in Hospitality Management</option>
-                <option value="BSIE">BSIE - Bachelor of Science in Industrial Engineering</option>
-                <option value="BSIT">BSIT - Bachelor of Science in Information Technology</option>
-                <option value="BTLEd-HE">BTLEd-HE - Bachelor of Technology and Livelihood Education major in Home Economics</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="yearLevel"><i class="fas fa-calendar-alt" aria-hidden="true"></i> Year Level</label>
-              <select id="yearLevel" required>
-                <option value="">Select year level</option>
-                <option value="1">1st Year</option>
-                <option value="2">2nd Year</option>
-                <option value="3">3rd Year</option>
-                <option value="4">4th Year</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="section"><i class="fas fa-layer-group" aria-hidden="true"></i> Section / Block</label>
-              <select id="section" required>
-                <option value="">Select section or block</option>
-                <option value="A">A</option>
-                <option value="B">B</option>
-                <option value="C">C</option>
-                <option value="D">D</option>
-                <option value="E">E</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="shift"><i class="fas fa-clock" aria-hidden="true"></i> Class Shift</label>
-              <select id="shift" required>
-                <option value="">Select class shift</option>
-                <option value="Day">Day</option>
-                <option value="Night">Night</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="contactNumber"><i class="fas fa-phone" aria-hidden="true"></i> Contact Number</label>
-              <input type="tel" id="contactNumber" placeholder="Your contact number" />
-            </div>
-
-            <div class="form-group">
-              <label for="emailAddress"><i class="fas fa-envelope" aria-hidden="true"></i> Email Address</label>
-              <input type="email" id="emailAddress" placeholder="Your email address" />
-            </div>
-
-            <h3 class="form-section-title">Medical History</h3>
-
-            <div class="form-group form-group-full">
-              <label>Allergies</label>
-              <textarea id="allergies" placeholder="List any allergies (if any)"></textarea>
-            </div>
-
-            <div class="form-group form-group-full">
-              <label>Current Medications</label>
-              <textarea id="medications" placeholder="List any current medications (if any)"></textarea>
-            </div>
-
-            <div class="form-group form-group-full">
-              <label>Medical Conditions</label>
-              <textarea id="medicalConditions" placeholder="List any chronic conditions or past medical history"></textarea>
-            </div>
-
-            <button class="primary-action" onclick="saveStudentInfo()">Save Information</button>
-          </div>
-        </section>
-
-        <!-- My Appointments Section -->
-        <section id="appointments">
-          <h1>Request Appointment</h1>
-
-          <div class="appointment-form">
-            <h3>Request a Clinic Service</h3>
-            <p>Choose an available service. Clinic staff will review your request and assign an appointment date and time.</p>
-            <div class="form-group form-group-full" id="availableServicesList" aria-live="polite"></div>
-
-            <div class="form-group form-group-full">
-              <label for="appointmentService">Available service</label>
-              <select id="appointmentService" required>
-                <option value="">Loading available services…</option>
-                <option value="guidance">Not sure — ask clinic staff</option>
-              </select>
-            </div>
-
-            <div class="form-group form-group-full">
-              <label for="appointmentNotes">Additional notes (optional)</label>
-              <textarea id="appointmentNotes" maxlength="4000" placeholder="Share brief information that will help the clinic review your request."></textarea>
-            </div>
-
-            <button class="primary-action" type="button" onclick="saveAppointment()">Submit Service Request</button>
-          </div>
-
-          <h3 class="table-title">Your Appointment Requests</h3>
-
-          <table class="table" id="appointmentTable">
-            <thead>
-              <tr>
-                <th>Service</th>
-                <th>Date</th>
-                <th>Time</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-
-        </section>
-
-        <!-- My Queries Section -->
-        <section id="queries">
-          <h1>Submit & Track Queries</h1>
-
-          <div class="query-form">
-            <h3>Submit a Query</h3>
-
-            <div class="form-group form-group-full">
-              <label>Query Type</label>
-              <select id="queryType">
-                <option value="">Select query type</option>
-                <option value="General Health Question">General Health Question</option>
-                <option value="Appointment Request">Appointment Request</option>
-                <option value="Medical Concern">Medical Concern</option>
-                <option value="Prescription Renewal">Prescription Renewal</option>
-                <option value="Complaint">Complaint</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-
-            <div class="form-group form-group-full">
-              <label>Your Query</label>
-              <textarea id="queryMessage" placeholder="Please describe your query in detail..."></textarea>
-            </div>
-
-            <button class="primary-action" onclick="submitQuery()">Submit Query</button>
-          </div>
-
-          <h3 class="table-title">Your Query History</h3>
-
-          <table class="table" id="queriesTable">
-            <thead>
-              <tr>
-                <th>Date Submitted</th>
-                <th>Query Type</th>
-                <th>Message</th>
-                <th>Status</th>
-                <th>Response</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="queriesTableBody"></tbody>
-          </table>
-
-          <div class="chat-update-note">Use this thread to exchange messages with clinic staff. Messages refresh every 4 seconds while this conversation is open. Staff may reply later, so responses are not guaranteed to be immediate.</div>
-          <div class="query-chat-panel" id="queryChatPanel" hidden aria-labelledby="queryChatTitle">
-            <div class="query-chat-header">
-              <div>
-                <h3 id="queryChatTitle">Clinic conversation</h3>
-                <p id="queryChatSubtitle">Chat with clinic personnel about your query.</p>
+              <p class="eyebrow"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i> Student Health Portal</p>
+              <h1>Welcome to CTU E-Clinic</h1>
+              <p class="page-subtitle">Switch cleanly between your medical profile, clinic service requests, and nurse conversations.</p>
+              <div class="hero-actions">
+                <a href="#appointments"><i class="fa-solid fa-calendar-plus" aria-hidden="true"></i> Request Service</a>
+                <a href="#queries"><i class="fa-solid fa-comment-medical" aria-hidden="true"></i> Ask Clinic Staff</a>
               </div>
-              <button type="button" class="query-chat-close" onclick="closeQueryChat()">Close chat</button>
             </div>
-            <div class="query-chat-status" id="queryChatStatus" role="status"></div>
-            <div class="query-chat-messages" id="queryChatMessages" role="log" aria-live="polite" aria-relevant="additions"></div>
-            <form class="query-chat-form" onsubmit="sendQueryMessage(event)">
-              <label class="visually-hidden" for="queryChatInput">Your message</label>
-              <textarea id="queryChatInput" rows="2" maxlength="4000" placeholder="Write a message..." required></textarea>
-              <button class="primary-action" type="submit">Send message</button>
-            </form>
+            <div class="hero-panel">
+              <span class="hero-label">Clinic Desk</span>
+              <strong>Open for requests</strong>
+              <small>Appointments are reviewed by campus nurses before your date and time are confirmed.</small>
+            </div>
+          </header>
+
+          <div class="overview-grid" aria-label="Quick workspace switcher">
+            <article class="overview-card" data-jump-view="myinfo">
+              <span class="overview-icon"><i class="fa-solid fa-notes-medical" aria-hidden="true"></i></span>
+              <div>
+                <p>01 &bull; Profile</p>
+                <strong>My Information</strong>
+              </div>
+            </article>
+            <article class="overview-card" data-jump-view="appointments">
+              <span class="overview-icon"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i></span>
+              <div>
+                <p>02 &bull; Scheduling</p>
+                <strong>My Appointments</strong>
+              </div>
+            </article>
+            <article class="overview-card" data-jump-view="queries">
+              <span class="overview-icon"><i class="fa-solid fa-comments" aria-hidden="true"></i></span>
+              <div>
+                <p>03 &bull; Support</p>
+                <strong>My Queries</strong>
+              </div>
+            </article>
           </div>
-        </section>
 
-        <!-- Account Settings Section -->
-        <section id="profile">
-          <h1>Account Settings</h1>
-
-          <div class="profile-form">
-            <h3>Password &amp; Security</h3>
-
-            <div class="form-group">
-              <label for="username"><i class="fas fa-at" aria-hidden="true"></i> Username</label>
-              <input type="text" id="username" placeholder="Your username" readonly />
+          <!-- My Information View -->
+          <section id="myinfo" class="app-view">
+            <div class="section-header">
+              <div>
+                <span>Health Record</span>
+                <h1>My Information</h1>
+              </div>
+              <p>Keep your academic enrollment, contact details, and medical background accurate for clinic visits.</p>
             </div>
 
-            <div class="form-group">
-              <label for="currentPassword"><i class="fas fa-lock" aria-hidden="true"></i> Current Password</label>
-              <input type="password" id="currentPassword" autocomplete="current-password" placeholder="Current password" />
+            <div class="student-info-form">
+              <h3>Personal &amp; Academic Information</h3>
+              <div class="form-group">
+                <label for="firstName"><i class="fas fa-user" aria-hidden="true"></i> First Name</label>
+                <input type="text" id="firstName" maxlength="100" autocomplete="given-name" placeholder="Enter your first name" />
+              </div>
+
+              <div class="form-group">
+                <label for="lastName"><i class="fas fa-user" aria-hidden="true"></i> Last Name</label>
+                <input type="text" id="lastName" maxlength="100" autocomplete="family-name" placeholder="Enter your last name" />
+              </div>
+
+              <div class="form-group">
+                <label for="studentIdInput"><i class="fas fa-id-card" aria-hidden="true"></i> Student ID</label>
+                <input type="text" id="studentIdInput" placeholder="Your student ID" readonly />
+              </div>
+
+              <div class="form-group">
+                <label for="course"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Program</label>
+                <select id="course" required>
+                  <option value="">Select your program</option>
+                  <option value="BEED">BEED - Bachelor of Elementary Education</option>
+                  <option value="BIT-Automotive">BIT-Automotive - Bachelor of Industrial Technology major in Automotive Technology</option>
+                  <option value="BIT-Computer">BIT-Computer - Bachelor of Industrial Technology major in Computer Technology</option>
+                  <option value="BIT-Electronics">BIT-Electronics - Bachelor of Industrial Technology major in Electronics Technology</option>
+                  <option value="BSED-Mathematics">BSED-Mathematics - Bachelor of Secondary Education major in Mathematics</option>
+                  <option value="BSFI">BSFI - Bachelor of Science in Fisheries</option>
+                  <option value="BSHM">BSHM - Bachelor of Science in Hospitality Management</option>
+                  <option value="BSIE">BSIE - Bachelor of Science in Industrial Engineering</option>
+                  <option value="BSIT">BSIT - Bachelor of Science in Information Technology</option>
+                  <option value="BTLEd-HE">BTLEd-HE - Bachelor of Technology and Livelihood Education major in Home Economics</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="yearLevel"><i class="fas fa-calendar-alt" aria-hidden="true"></i> Year Level</label>
+                <select id="yearLevel" required>
+                  <option value="">Select year level</option>
+                  <option value="1">1st Year</option>
+                  <option value="2">2nd Year</option>
+                  <option value="3">3rd Year</option>
+                  <option value="4">4th Year</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="section"><i class="fas fa-layer-group" aria-hidden="true"></i> Section / Block</label>
+                <select id="section" required>
+                  <option value="">Select section or block</option>
+                  <option value="A">A</option>
+                  <option value="B">B</option>
+                  <option value="C">C</option>
+                  <option value="D">D</option>
+                  <option value="E">E</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="shift"><i class="fas fa-clock" aria-hidden="true"></i> Class Shift</label>
+                <select id="shift" required>
+                  <option value="">Select class shift</option>
+                  <option value="Day">Day</option>
+                  <option value="Night">Night</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="contactNumber"><i class="fas fa-phone" aria-hidden="true"></i> Contact Number</label>
+                <input type="tel" id="contactNumber" placeholder="Your contact number" />
+              </div>
+
+              <div class="form-group form-group-full">
+                <label for="emailAddress"><i class="fas fa-envelope" aria-hidden="true"></i> Email Address</label>
+                <input type="email" id="emailAddress" placeholder="Your email address" />
+              </div>
+
+              <h3 class="form-section-title">Medical History</h3>
+
+              <div class="form-group form-group-full">
+                <label for="allergies">Allergies</label>
+                <textarea id="allergies" placeholder="List any allergies (if any)"></textarea>
+              </div>
+
+              <div class="form-group form-group-full">
+                <label for="medications">Current Medications</label>
+                <textarea id="medications" placeholder="List any current medications (if any)"></textarea>
+              </div>
+
+              <div class="form-group form-group-full">
+                <label for="medicalConditions">Medical Conditions</label>
+                <textarea id="medicalConditions" placeholder="List any chronic conditions or past medical history"></textarea>
+              </div>
+
+              <button class="primary-action" onclick="saveStudentInfo()">Save Information</button>
+            </div>
+          </section>
+
+          <!-- My Appointments View -->
+          <section id="appointments" class="app-view">
+            <div class="section-header">
+              <div>
+                <span>Scheduling</span>
+                <h1>Request Appointment</h1>
+              </div>
+              <p>Choose a published clinic service and monitor your assigned appointment slot.</p>
             </div>
 
-            <div class="form-group">
-              <label for="newPassword"><i class="fas fa-key" aria-hidden="true"></i> New Password</label>
-              <input type="password" id="newPassword" autocomplete="new-password" minlength="8" maxlength="72" placeholder="New password" />
-              <div class="password-guidance" id="newPasswordGuidance" aria-live="polite">
-                <span data-password-count>0 / 8 characters (minimum 8)</span>
-                <span class="password-strength-label" data-password-strength>Enter a password</span>
-                <div class="password-strength-meter" role="meter" aria-label="New password strength" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
-                  <span></span>
+            <div class="appointment-form">
+              <h3>Request a Clinic Service</h3>
+              <p>Choose an available service. Clinic staff will review your request and assign an appointment date and time.</p>
+              <div class="form-group form-group-full" id="availableServicesList" aria-live="polite"></div>
+
+              <div class="form-group form-group-full">
+                <label for="appointmentService">Available service</label>
+                <select id="appointmentService" required>
+                  <option value="">Loading available services…</option>
+                  <option value="guidance">Not sure — ask clinic staff</option>
+                </select>
+              </div>
+
+              <div class="form-group form-group-full">
+                <label for="appointmentNotes">Additional notes (optional)</label>
+                <textarea id="appointmentNotes" maxlength="4000" placeholder="Share brief information that will help the clinic review your request."></textarea>
+              </div>
+
+              <button class="primary-action" type="button" onclick="saveAppointment()">Submit Service Request</button>
+            </div>
+
+            <h3 class="table-title">Your Appointment Requests</h3>
+            <div class="table-scroll">
+              <table class="table" id="appointmentTable">
+                <thead>
+                  <tr>
+                    <th>Service</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- My Queries View -->
+          <section id="queries" class="app-view">
+            <div class="section-header">
+              <div>
+                <span>Clinic Messaging</span>
+                <h1>Submit &amp; Track Queries</h1>
+              </div>
+              <p>Send a health-related query and message directly with university clinic staff.</p>
+            </div>
+
+            <div class="query-form">
+              <h3>Submit a Query</h3>
+
+              <div class="form-group form-group-full">
+                <label for="queryType">Query Type</label>
+                <select id="queryType">
+                  <option value="">Select query type</option>
+                  <option value="General Health Question">General Health Question</option>
+                  <option value="Appointment Request">Appointment Request</option>
+                  <option value="Medical Concern">Medical Concern</option>
+                  <option value="Prescription Renewal">Prescription Renewal</option>
+                  <option value="Complaint">Complaint</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div class="form-group form-group-full">
+                <label for="queryMessage">Your Query</label>
+                <textarea id="queryMessage" placeholder="Please describe your query in detail..."></textarea>
+              </div>
+
+              <button class="primary-action" onclick="submitQuery()">Submit Query</button>
+            </div>
+
+            <h3 class="table-title">Your Query History</h3>
+            <div class="table-scroll">
+              <table class="table" id="queriesTable">
+                <thead>
+                  <tr>
+                    <th>Date Submitted</th>
+                    <th>Query Type</th>
+                    <th>Message</th>
+                    <th>Status</th>
+                    <th>Response</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="queriesTableBody"></tbody>
+              </table>
+            </div>
+
+            <div class="chat-update-note">Use this thread to exchange messages with clinic staff. Messages refresh every 4 seconds while this conversation is open. Staff may reply later, so responses are not guaranteed to be immediate.</div>
+            <div class="query-chat-panel" id="queryChatPanel" hidden aria-labelledby="queryChatTitle">
+              <div class="query-chat-header">
+                <div>
+                  <h3 id="queryChatTitle">Clinic conversation</h3>
+                  <p id="queryChatSubtitle">Chat with clinic personnel about your query.</p>
+                </div>
+                <button type="button" class="query-chat-close" onclick="closeQueryChat()">Close chat</button>
+              </div>
+              <div class="query-chat-status" id="queryChatStatus" role="status"></div>
+              <div class="query-chat-messages" id="queryChatMessages" role="log" aria-live="polite" aria-relevant="additions"></div>
+              <form class="query-chat-form" onsubmit="sendQueryMessage(event)">
+                <label class="visually-hidden" for="queryChatInput">Your message</label>
+                <textarea id="queryChatInput" rows="2" maxlength="4000" placeholder="Write a message..." required></textarea>
+                <button class="primary-action" type="submit">Send message</button>
+              </form>
+            </div>
+          </section>
+
+          <!-- Account Settings View -->
+          <section id="profile" class="app-view">
+            <div class="section-header">
+              <div>
+                <span>Security</span>
+                <h1>Account Settings</h1>
+              </div>
+              <p>Review your portal username and update your password securely.</p>
+            </div>
+
+            <div class="profile-form">
+              <h3>Password &amp; Security</h3>
+
+              <div class="form-group">
+                <label for="username"><i class="fas fa-at" aria-hidden="true"></i> Username</label>
+                <input type="text" id="username" placeholder="Your username" readonly />
+              </div>
+
+              <div class="form-group">
+                <label for="currentPassword"><i class="fas fa-lock" aria-hidden="true"></i> Current Password</label>
+                <input type="password" id="currentPassword" autocomplete="current-password" placeholder="Current password" />
+              </div>
+
+              <div class="form-group">
+                <label for="newPassword"><i class="fas fa-key" aria-hidden="true"></i> New Password</label>
+                <input type="password" id="newPassword" autocomplete="new-password" minlength="8" maxlength="72" placeholder="New password" />
+                <div class="password-guidance" id="newPasswordGuidance" aria-live="polite">
+                  <span data-password-count>0 / 8 characters (minimum 8)</span>
+                  <span class="password-strength-label" data-password-strength>Enter a password</span>
+                  <div class="password-strength-meter" role="meter" aria-label="New password strength" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
+                    <span></span>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div class="form-group">
-              <label for="confirmPassword"><i class="fas fa-check-circle" aria-hidden="true"></i> Confirm New Password</label>
-              <input type="password" id="confirmPassword" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Confirm new password" />
-              <span class="password-match" id="confirmPasswordMatch" role="status" aria-live="polite">Re-enter your new password to confirm it.</span>
-            </div>
+              <div class="form-group">
+                <label for="confirmPassword"><i class="fas fa-check-circle" aria-hidden="true"></i> Confirm New Password</label>
+                <input type="password" id="confirmPassword" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Confirm new password" />
+                <span class="password-match" id="confirmPasswordMatch" role="status" aria-live="polite">Re-enter your new password to confirm it.</span>
+              </div>
 
-            <button class="primary-action" onclick="updatePassword()">Update Password</button>
-          </div>
-        </section>
-      </main>
+              <button class="primary-action" onclick="updatePassword()">Update Password</button>
+            </div>
+          </section>
+        </main>
+      </div>
     </div>
 
     <div class="chatbot-widget" aria-live="polite">
@@ -316,7 +378,7 @@
             <strong>CTU Clinic Assistant</strong>
             <small>Online now</small>
           </div>
-          <button type="button" class="chatbot-close" id="chatbotClose" aria-label="Close chatbot">×</button>
+          <button type="button" class="chatbot-close" id="chatbotClose" aria-label="Close chatbot">&times;</button>
         </div>
 
         <div class="chatbot-suggestions" aria-label="Suggested questions">
@@ -337,12 +399,13 @@
       </div>
 
       <button type="button" class="chatbot-toggle" id="chatbotToggle" aria-label="Open chatbot">
-        💬
+        <i class="fa-solid fa-comment-medical" aria-hidden="true"></i>
       </button>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="password-ui.js?v=student-profile-1"></script>
-    <script src="script-enhanced.js?v=nurse-services-1"></script>
+    <script src="script-enhanced.js?v=aegis-1"></script>
+    <script src="app-shell.js?v=aegis-1"></script>
 </body>
 </html>

@@ -1627,10 +1627,15 @@ function initializeChart() {
         type: 'line',
         data: {
             labels: ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],
-            datasets: [{ label:'Appointments', data: getWeeklyAppointments(), borderColor:'#1e88e5', backgroundColor:'rgba(30,136,229,0.1)', borderWidth:2, fill:true, tension:0.4, pointBackgroundColor:'#1e88e5', pointBorderColor:'#fff', pointBorderWidth:2, pointRadius:5, pointHoverRadius:7 }]
+            datasets: [{ label:'Appointments', data: getWeeklyAppointments(), borderColor:'#0d9488', backgroundColor:'rgba(13,148,136,0.14)', borderWidth:2.5, fill:true, tension:0.4, pointBackgroundColor:'#0c2d27', pointBorderColor:'#fff', pointBorderWidth:2, pointRadius:5, pointHoverRadius:7 }]
         },
         options: { responsive:true, maintainAspectRatio:true, plugins:{legend:{display:true,position:'top'}}, scales:{y:{beginAtZero:true,ticks:{stepSize:1}}} }
     });
+    window.ctuRefreshChart = () => {
+        if (activityChart) {
+            try { activityChart.resize(); activityChart.update(); } catch (e) {}
+        }
+    };
 }
 
 // ============================================================================

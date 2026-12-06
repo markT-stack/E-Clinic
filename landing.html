@@ -3,140 +3,314 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="landing.css?v=professional-map-1" />
+    <title>CTU E-Clinic — Aegis Campus Health System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
-    <title>CTU E-Clinic</title>
+    <link rel="stylesheet" href="landing.css?v=aegis-1" />
 </head>
 <body>
-    <nav class="navbar">
+    <header class="navbar">
         <div class="nav-container">
-            <div class="nav-logo">
+            <a href="#home" class="nav-logo">
                 <img src="CTU Logo (Cebu Technological University).jpg" alt="CTU Logo">
-                <h2>CTU E-Clinic</h2>
-            </div>
-            <ul class="nav-menu">
-                <li><a href="#home">Home</a></li>
-                <li><a href="#features">Services</a></li>
-                <li><a href="#about">About</a></li>
-                <li><a href="#contact">Contact</a></li>
-                <li><a href="#location">Location</a></li>
-                <li><a href="javascript:void(0)" onclick="window.location.href='login.html?fresh=pro-dashboard-3'" class="login-link">Login</a></li>
+                <div class="nav-brand-text">
+                    <h2>CTU E-Clinic</h2>
+                    <span>Daanbantayan</span>
+                </div>
+            </a>
+
+            <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navMenu">
+                <i class="fa-solid fa-bars" aria-hidden="true"></i>
+            </button>
+
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="#home">Overview</a></li>
+                <li><a href="#features">Capabilities</a></li>
+                <li><a href="#about">Care Flow</a></li>
+                <li><a href="#contact">Support &amp; Map</a></li>
+                <li>
+                    <a href="login.html?fresh=aegis-1" class="login-link">
+                        <i class="fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i>
+                        <span>Enter Portal</span>
+                    </a>
+                </li>
             </ul>
         </div>
-    </nav>
+    </header>
 
-    <main class="main-content">
+    <main>
+        <!-- Editorial Split Hero -->
         <section id="home" class="hero">
-            <div class="hero-content">
-                <p class="hero-kicker">Cebu Technological University</p>
-                <h1>CTU E-Clinic</h1>
-                <p class="subtitle">Student Clinic Appointment Scheduling and Queries Management System</p>
-                <p class="tagline">Where your health is our priority.</p>
-                <button class="get-started-btn" onclick="window.location.href='login.html?fresh=pro-dashboard-3'">Get Started</button>
-            </div>
-        </section>
-
-        <!-- Features Section -->
-        <section id="features" class="features">
-            <div class="section-heading">
-                <p>Student Services</p>
-                <h2>Why Choose CTU E-Clinic?</h2>
-            </div>
-            <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon">📅</div>
-                    <h3>Easy Scheduling</h3>
-                    <p>Book appointments with just a few clicks and manage your health easily.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">💬</div>
-                    <h3>Query Support</h3>
-                    <p>Submit your health queries and get professional responses from clinic staff.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">📊</div>
-                    <h3>Track Records</h3>
-                    <p>Keep all your medical records and appointment history in one place.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">🔒</div>
-                    <h3>Secure & Private</h3>
-                    <p>Your health data is protected with secure authentication and encryption.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- About Section -->
-        <section id="about" class="about">
-            <h2>About CTU E-Clinic</h2>
-            <p>CTU E-Clinic is a modern web-based platform designed specifically for Cebu Technological University students to manage their healthcare appointments and medical queries efficiently. Our system aims to reduce wait times, improve accessibility, and ensure quality healthcare services for all students.</p>
-        </section>
-        
-        <section id="contact" class="contact">
-            <h2>Contact Us</h2>
-            <p>Have questions or need assistance? Reach out to our support team:</p>
-            <ul>
-                <li>Email: <a href="mailto:info-daanbantayan@ctu.edu.ph">support@ctu.edu.ph</a></li>
-                <li>Phone: <a href="tel:+6332 437 8526">+6332 437 8526</a></li>
-            </ul>
-        </section>
-
-        <!-- Location Section -->
-        <section id="location" class="location">
-            <div class="section-heading">
-                <p>Campus Location</p>
-                <h2>Find the CTU Daanbantayan Clinic</h2>
-            </div>
-
-            <div class="location-layout">
-                <div class="location-info">
-                    <span class="location-label">Clinic Pin</span>
-                    <h3>CTU Daanbantayan Campus</h3>
-                    <p>Use the interactive map to locate the campus clinic before your appointment. For urgent concerns, proceed directly to the clinic desk during service hours.</p>
-
-                    <div class="location-details">
-                        <div>
-                            <strong>Service Area</strong>
-                            <span>Student health assistance and appointment support</span>
+            <div class="section-shell">
+                <div class="hero-grid">
+                    <div class="hero-copy">
+                        <div class="hero-pill">
+                            <span class="dot" aria-hidden="true"></span>
+                            CTU Daanbantayan &bull; Digital Health Desk
                         </div>
-                        <div>
-                            <strong>Map Focus</strong>
-                            <span>Daanbantayan, Cebu campus clinic marker</span>
+                        <h1>Campus healthcare, <span>reimagined</span> for speed and clarity.</h1>
+                        <p class="hero-lead">Book campus clinic services, maintain your medical history, and message university nurses in real time without waiting in line.</p>
+
+                        <div class="hero-actions">
+                            <button type="button" class="btn-primary" onclick="window.location.href='login.html?fresh=aegis-1'">
+                                <span>Launch Student &amp; Staff Portal</span>
+                                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            </button>
+                            <a href="#features" class="btn-ghost">
+                                <i class="fa-solid fa-grid-2" aria-hidden="true"></i>
+                                <span>See Capabilities</span>
+                            </a>
+                        </div>
+
+                        <div class="hero-trust-strip">
+                            <span class="trust-item"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Verified Student IDs</span>
+                            <span class="trust-item"><i class="fa-solid fa-user-nurse" aria-hidden="true"></i> Nurse &amp; Admin Workspace</span>
+                            <span class="trust-item"><i class="fa-solid fa-lock" aria-hidden="true"></i> Private Medical Records</span>
                         </div>
                     </div>
 
-                    <a class="map-action" href="https://www.openstreetmap.org/?mlat=11.2678&mlon=124.0082#map=15/11.2678/124.0082" target="_blank" rel="noopener">Open Larger Map</a>
+                    <div class="hero-visual">
+                        <div class="hero-frame">
+                            <div class="frame-top">
+                                <span class="frame-badge"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i> Clinic Desk Ready</span>
+                                <span class="frame-year">AY 2026</span>
+                            </div>
+                            <div class="frame-bottom">
+                                <strong>CTU Daanbantayan E-Clinic</strong>
+                                <p>Coordinated service requests, direct query threads, and instant appointment status tracking.</p>
+                            </div>
+                        </div>
+
+                        <div class="hero-subcards">
+                            <div class="mini-stat">
+                                <div class="mini-stat-icon"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i></div>
+                                <div>
+                                    <strong>Service Requests</strong>
+                                    <span>Staff-assigned slots</span>
+                                </div>
+                            </div>
+                            <div class="mini-stat">
+                                <div class="mini-stat-icon amber"><i class="fa-solid fa-robot" aria-hidden="true"></i></div>
+                                <div>
+                                    <strong>Clinic Assistant</strong>
+                                    <span>24/7 portal guidance</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bento Capabilities Matrix -->
+        <section id="features" class="features">
+            <div class="section-shell">
+                <div class="section-header-block">
+                    <div>
+                        <span class="eyebrow-tag">// Platform Capabilities</span>
+                        <h2>Everything your campus clinic needs in one system.</h2>
+                    </div>
+                    <p>Purpose-built workflows for students, campus nurses, and clinic administrators.</p>
                 </div>
 
-                <div class="map-panel">
-                    <div id="map"></div>
+                <div class="bento-grid">
+                    <article class="bento-card span-7">
+                        <div>
+                            <div class="bento-icon"><i class="fa-solid fa-calendar-plus" aria-hidden="true"></i></div>
+                            <h3>Published Services &amp; Smart Scheduling</h3>
+                            <p>Students pick an active clinic service—or ask staff for guidance—while nurses assign dates, times, and manage daily capacities seamlessly.</p>
+                        </div>
+                        <div class="bento-preview" aria-hidden="true">
+                            <div class="preview-row">
+                                <span><i class="fa-solid fa-stethoscope" style="color: var(--jade-600); margin-right: 8px;"></i> Medical Consultation</span>
+                                <span class="chip-ok">Confirmed &bull; 09:30 AM</span>
+                            </div>
+                            <div class="preview-row">
+                                <span><i class="fa-solid fa-notes-medical" style="color: var(--amber-500); margin-right: 8px;"></i> Dental &amp; Physical Clearance</span>
+                                <span class="chip-warn">Pending Staff Slot</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="bento-card span-5 dark-surface">
+                        <div>
+                            <div class="bento-icon"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div>
+                            <h3>Protected Medical Vault</h3>
+                            <p>Keep allergies, current medications, and chronic conditions ready for clinical review with strict role-based permissions.</p>
+                        </div>
+                        <div class="bento-preview" aria-hidden="true">
+                            <div class="preview-tags">
+                                <span class="preview-tag">Allergies</span>
+                                <span class="preview-tag">Medications</span>
+                                <span class="preview-tag">Academic Shift</span>
+                                <span class="preview-tag">Emergency Contact</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="bento-card span-6">
+                        <div>
+                            <div class="bento-icon"><i class="fa-solid fa-comments" aria-hidden="true"></i></div>
+                            <h3>Threaded Student-Nurse Chat</h3>
+                            <p>Submit health queries or prescription renewals and exchange follow-up messages with campus clinic personnel in a live auto-refreshing thread.</p>
+                        </div>
+                    </article>
+
+                    <article class="bento-card span-6">
+                        <div>
+                            <div class="bento-icon"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></div>
+                            <h3>Live Operations &amp; Audit Console</h3>
+                            <p>Nurses and administrators monitor weekly clinic demand, recent activity logs, student rosters, and temporary password recovery from one workspace.</p>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Care Journey -->
+        <section id="about" class="about">
+            <div class="section-shell">
+                <div class="journey-panel">
+                    <div class="section-header-block" style="margin-bottom: 12px;">
+                        <div>
+                            <span class="eyebrow-tag">// How It Works</span>
+                            <h2>Three steps from sign-in to confirmed care.</h2>
+                        </div>
+                        <p>Designed to cut walk-in wait times at the CTU Daanbantayan campus clinic.</p>
+                    </div>
+
+                    <div class="journey-steps">
+                        <div class="journey-step">
+                            <span class="journey-num">STEP 01</span>
+                            <h3>Activate Student Profile</h3>
+                            <p>Sign up with your registered Student ID, program, year level, section, and class shift, then complete your medical background.</p>
+                        </div>
+                        <div class="journey-step">
+                            <span class="journey-num">STEP 02</span>
+                            <h3>Request Service or Ask</h3>
+                            <p>Select a published clinic service or submit a medical query directly to the campus nursing desk.</p>
+                        </div>
+                        <div class="journey-step">
+                            <span class="journey-num">STEP 03</span>
+                            <h3>Get Scheduled &amp; Notified</h3>
+                            <p>Clinic staff confirm your appointment time and reply directly inside your dashboard conversation thread.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Integrated Support & Map Hub -->
+        <section id="contact" class="location-hub">
+            <div id="location"></div>
+            <div class="section-shell">
+                <div class="section-header-block">
+                    <div>
+                        <span class="eyebrow-tag">// Campus Desk &amp; Map</span>
+                        <h2>Find the clinic or contact support.</h2>
+                    </div>
+                    <p>Need in-person identity verification for a password reset or urgent care? Visit us on campus.</p>
+                </div>
+
+                <div class="hub-grid">
+                    <div class="hub-sidebar">
+                        <div class="hub-card">
+                            <h3>CTU Daanbantayan Clinic Desk</h3>
+                            <p>Reach out during campus hours for urgent concerns, appointment coordination, or student account assistance.</p>
+
+                            <div class="contact-list">
+                                <div class="contact-row">
+                                    <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                                    <div>
+                                        <small>Email Support</small>
+                                        <a href="mailto:info-daanbantayan@ctu.edu.ph">info-daanbantayan@ctu.edu.ph</a>
+                                    </div>
+                                </div>
+                                <div class="contact-row">
+                                    <i class="fa-solid fa-phone" aria-hidden="true"></i>
+                                    <div>
+                                        <small>Telephone</small>
+                                        <a href="tel:+63324378526">+63 32 437 8526</a>
+                                    </div>
+                                </div>
+                                <div class="contact-row">
+                                    <i class="fa-solid fa-key" aria-hidden="true"></i>
+                                    <div>
+                                        <small>Password Reset Policy</small>
+                                        <span>In-person Student ID verification at clinic desk</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="map-card">
+                        <div id="map"></div>
+                        <div class="map-bar">
+                            <span>Agujo, Daanbantayan, Cebu &bull; 11.2678&deg; N, 124.0082&deg; E</span>
+                            <a class="map-action" href="https://www.openstreetmap.org/?mlat=11.2678&mlon=124.0082#map=15/11.2678/124.0082" target="_blank" rel="noopener">
+                                <span>Open Larger Map</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
     </main>
 
-    <!-- Footer -->
     <footer class="footer">
-        <p>&copy; 2026 CTU E-Clinic. All rights reserved.</p>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <img src="CTU Logo (Cebu Technological University).jpg" alt="CTU Logo">
+                <div>
+                    <strong>CTU E-Clinic</strong>
+                    <span>Cebu Technological University &ndash; Daanbantayan Campus</span>
+                </div>
+            </div>
+            <div class="footer-links">
+                <a href="#home">Overview</a>
+                <a href="#features">Capabilities</a>
+                <a href="#about">Care Flow</a>
+                <a href="#contact">Support &amp; Map</a>
+                <a href="login.html?fresh=aegis-1">Portal Login</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 CTU E-Clinic. All rights reserved.</p>
+        </div>
     </footer>
 
-    <!-- Leaflet JS -->
     <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-
-    <!-- YOUR MAP CODE HERE -->
     <script>
+        const navToggle = document.getElementById('navToggle');
+        const navMenu = document.getElementById('navMenu');
+        if (navToggle && navMenu) {
+            navToggle.addEventListener('click', () => {
+                const isOpen = navMenu.classList.toggle('is-open');
+                navToggle.setAttribute('aria-expanded', String(isOpen));
+            });
+            navMenu.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => {
+                    navMenu.classList.remove('is-open');
+                    navToggle.setAttribute('aria-expanded', 'false');
+                });
+            });
+        }
+
         function initClinicMap() {
             const mapContainer = document.getElementById('map');
             if (!mapContainer) return;
 
             if (typeof window.L === 'undefined') {
-                mapContainer.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;padding:24px;color:#173c49;font-weight:700;text-align:center;">Map could not load. Please open the site from a local web server or check your internet connection.</div>';
+                mapContainer.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;padding:24px;color:#0c2d27;font-weight:700;text-align:center;">Map could not load. Please open the site from a local web server or check your internet connection.</div>';
                 return;
             }
 
-            if (mapContainer._ctuClinicMap) {
-                return;
-            }
+            if (mapContainer._ctuClinicMap) return;
 
             const map = L.map('map', { scrollWheelZoom: false }).setView([11.2678, 124.0082], 15);
             mapContainer._ctuClinicMap = map;

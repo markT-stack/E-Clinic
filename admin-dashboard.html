@@ -3,20 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - CTU E-Clinic</title>
-    <link rel="stylesheet" href="style.css?v=nurse-services-1" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <title>Staff Operations - CTU E-Clinic</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="style.css?v=aegis-1" />
 </head>
-<body>
+<body class="aegis-focused">
     <div class="dashboard">
       <aside class="sidebar">
         <div class="logo" onclick="window.location.href = 'admin-dashboard.html'">
           <img src="CTU Logo (Cebu Technological University).jpg" alt="CTU Logo" />
-          <h2 id="staffDashboardTitle">E-Clinic Staff</h2>
+          <div>
+            <h2 id="staffDashboardTitle">E-Clinic Staff</h2>
+            <span class="logo-sub">Operations OS</span>
+          </div>
         </div>
 
+        <div class="nav-group-label">Clinic Console</div>
         <ul class="menu">
-          <li><a href="#dashboard"><span class="menu-icon" aria-hidden="true"><i class="fa-solid fa-gauge-high"></i></span><span>Dashboard</span></a></li>
+          <li><a href="#dashboard" class="is-active"><span class="menu-icon" aria-hidden="true"><i class="fa-solid fa-gauge-high"></i></span><span>Dashboard</span></a></li>
           <li class="admin-only"><a href="#students"><span class="menu-icon" aria-hidden="true"><i class="fa-solid fa-users"></i></span><span>Students Log</span></a></li>
           <li><a href="#appointments"><span class="menu-icon" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></span><span>Appointments</span></a></li>
           <li><a href="#services"><span class="menu-icon" aria-hidden="true"><i class="fa-solid fa-list-check"></i></span><span>Clinic Services</span></a></li>
@@ -28,395 +35,437 @@
         </ul>
       </aside>
 
-      <main class="main-content">
-        <header class="page-hero" id="home">
-          <div>
-            <p class="eyebrow" id="staffDashboardEyebrow">Clinic Staff Workspace</p>
-            <h1>CTU E-Clinic</h1>
-            <p class="page-subtitle" id="staffDashboardSubtitle">Manage appointments, service availability, and student queries.</p>
-            <div class="hero-actions">
-              <a href="#students" class="admin-only">Manage Student Accounts</a>
-              <a href="#appointments">Review Appointments</a>
-              <a href="#queries">Check Queries</a>
+      <div class="workspace-column">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle navigation menu">
+              <i class="fa-solid fa-bars" aria-hidden="true"></i>
+            </button>
+            <div class="breadcrumb-pill">
+              <span>MODULE</span>
+              <strong id="activeViewLabel">Dashboard</strong>
             </div>
           </div>
-          <div class="hero-panel">
-            <span class="hero-label">Clinic Operations</span>
-            <strong>Ready for review</strong>
-            <small>Use the dashboard to manage requests and keep student support moving.</small>
+
+          <div class="topbar-right">
+            <div class="view-mode-switch" role="group" aria-label="Workspace display mode">
+              <button type="button" class="view-mode-btn is-active" data-view-mode="focused">Focused</button>
+              <button type="button" class="view-mode-btn" data-view-mode="all">All Sections</button>
+            </div>
+            <div class="user-chip">
+              <span class="user-chip-avatar"><i class="fa-solid fa-user-doctor" aria-hidden="true"></i></span>
+              <span class="user-chip-name" id="topbarUserLabel">Staff</span>
+              <span class="user-role-tag" id="topbarRoleLabel">Staff</span>
+            </div>
           </div>
         </header>
 
-        <!-- Dashboard Section -->
-        <section id="dashboard">
-          <div class="section-header">
+        <main class="main-content">
+          <header class="page-hero" id="home">
             <div>
-              <span>Operations</span>
-              <h1>Dashboard</h1>
-            </div>
-            <p>Track clinic workload, pending requests, and recent student activity.</p>
-          </div>
-
-          <div class="cards">
-            <div class="card">
-              <h3>Total Appointments</h3>
-              <p id="totalAppointments">0</p>
-            </div>
-
-            <div class="card admin-only">
-              <h3>Total Students</h3>
-              <p id="totalStudents">0</p>
-            </div>
-
-            <div class="card">
-              <h3>Total Queries</h3>
-              <p id="totalQueries">0</p>
-            </div>
-
-            <div class="card">
-              <h3>Pending Requests</h3>
-              <p id="todayAppointments">0</p>
-            </div>
-          </div>
-
-          <div class="dashboard-grid">
-            <div class="chart-box">
-              <h3>Clinic Activity (Weekly)</h3>
-              <canvas id="activityChart"></canvas>
-              <p id="chartErrorMessage" style="color: #8a1f1f; display:none; margin-top: 0.5rem;"></p>
-            </div>
-
-            <div class="activity-box">
-              <h3>Recent Activity</h3>
-              <table class="table">
-                <thead>
-                  <tr>
-                    <th>Student</th>
-                    <th>Action</th>
-                    <th>Date</th>
-                  </tr>
-                </thead>
-                <tbody id="activityTable"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- Students Log Section -->
-        <section id="students" class="admin-only">
-          <div class="section-header">
-            <div>
-              <span>Records</span>
-              <h2>Students Log</h2>
-            </div>
-            <p>Add, update, and maintain student record entries.</p>
-          </div>
-
-          <div class="student-form">
-            <div class="form-group">
-              <label for="studentFirstName"><i class="fas fa-user" aria-hidden="true"></i> First Name</label>
-              <input type="text" id="studentFirstName" maxlength="100" autocomplete="given-name" placeholder="Enter first name" required />
-            </div>
-            <div class="form-group">
-              <label for="studentLastName"><i class="fas fa-user" aria-hidden="true"></i> Last Name</label>
-              <input type="text" id="studentLastName" maxlength="100" autocomplete="family-name" placeholder="Enter last name" required />
-            </div>
-            <div class="form-group">
-              <label for="idNumber"><i class="fas fa-id-card" aria-hidden="true"></i> Student ID</label>
-              <input type="text" id="idNumber" maxlength="50" autocomplete="off" placeholder="Enter student ID" required />
-            </div>
-            <div class="form-group">
-              <label for="course"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Program</label>
-              <select id="course" required>
-                <option value="">Select program</option>
-                <option value="BEED">BEED - Bachelor of Elementary Education</option>
-                <option value="BIT-Automotive">BIT-Automotive - Bachelor of Industrial Technology major in Automotive Technology</option>
-                <option value="BIT-Computer">BIT-Computer - Bachelor of Industrial Technology major in Computer Technology</option>
-                <option value="BIT-Electronics">BIT-Electronics - Bachelor of Industrial Technology major in Electronics Technology</option>
-                <option value="BSED-Mathematics">BSED-Mathematics - Bachelor of Secondary Education major in Mathematics</option>
-                <option value="BSFI">BSFI - Bachelor of Science in Fisheries</option>
-                <option value="BSHM">BSHM - Bachelor of Science in Hospitality Management</option>
-                <option value="BSIE">BSIE - Bachelor of Science in Industrial Engineering</option>
-                <option value="BSIT">BSIT - Bachelor of Science in Information Technology</option>
-                <option value="BTLEd-HE">BTLEd-HE - Bachelor of Technology and Livelihood Education major in Home Economics</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="yearLevel"><i class="fas fa-calendar-alt" aria-hidden="true"></i> Year Level</label>
-              <select id="yearLevel" required>
-                <option value="">Select year level</option>
-                <option value="1">1st Year</option>
-                <option value="2">2nd Year</option>
-                <option value="3">3rd Year</option>
-                <option value="4">4th Year</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="section"><i class="fas fa-layer-group" aria-hidden="true"></i> Section / Block</label>
-              <select id="section" required>
-                <option value="">Select section or block</option>
-                <option value="A">A</option>
-                <option value="B">B</option>
-                <option value="C">C</option>
-                <option value="D">D</option>
-                <option value="E">E</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="shift"><i class="fas fa-clock" aria-hidden="true"></i> Class Shift</label>
-              <select id="shift" required>
-                <option value="">Select class shift</option>
-                <option value="Day">Day</option>
-                <option value="Night">Night</option>
-              </select>
-            </div>
-            <div class="student-form-actions">
-              <button type="button" onclick="addStudent()">Add Student</button>
-              <button type="button" onclick="updateStudent()" style="display:none">Update Student</button>
-            </div>
-          </div>
-
-          <table class="table student-log-table">
-            <thead>
-              <tr>
-                <th>First Name</th>
-                <th>Last Name</th>
-                <th>Student ID</th>
-                <th>Program</th>
-                <th>Year Level</th>
-                <th>Section / Block</th>
-                <th>Shift</th>
-                <th>Contact</th>
-                <th>Email</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="studentTableBody"></tbody>
-          </table>
-        </section>
-
-        <!-- Appointments Section -->
-        <section id="appointments">
-          <div class="section-header">
-            <div>
-              <span>Scheduling</span>
-              <h1>Appointment Requests</h1>
-            </div>
-            <p>Review and manage student appointment requests below.</p>
-          </div>
-
-          <table class="table" id="appointmentTable">
-            <thead>
-              <tr>
-                <th>Student Name</th>
-                <th>Student ID</th>
-                <th>Service</th>
-                <th>Date</th>
-                <th>Time</th>
-                <th>Notes</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </section>
-
-        <section id="services">
-          <div class="section-header">
-            <div>
-              <span>Clinic Operations</span>
-              <h1>Clinic Services</h1>
-            </div>
-            <p>Publish services students can request and set the service period and daily appointment capacity.</p>
-          </div>
-
-          <form class="student-form" id="clinicServiceForm">
-            <input type="hidden" id="clinicServiceId" />
-            <div class="form-group">
-              <label for="clinicServiceName">Service name</label>
-              <input type="text" id="clinicServiceName" maxlength="150" required />
-            </div>
-            <div class="form-group">
-              <label for="clinicServiceAvailability">Availability</label>
-              <select id="clinicServiceAvailability" required>
-                <option value="always">Always available</option>
-                <option value="date_range">Available for a date range</option>
-              </select>
-            </div>
-            <div class="form-group service-date-field" hidden>
-              <label for="clinicServiceStart">Available from</label>
-              <input type="date" id="clinicServiceStart" />
-            </div>
-            <div class="form-group service-date-field" hidden>
-              <label for="clinicServiceEnd">Available until</label>
-              <input type="date" id="clinicServiceEnd" />
-            </div>
-            <div class="form-group">
-              <label for="clinicServiceCapacity">Maximum appointments per day (optional)</label>
-              <input type="number" id="clinicServiceCapacity" min="1" max="1000" placeholder="Unlimited" />
-            </div>
-            <div class="form-group form-group-full">
-              <label for="clinicServiceDescription">Description and availability details</label>
-              <textarea id="clinicServiceDescription" maxlength="4000" placeholder="Include service details, clinic days/hours, or preparation instructions."></textarea>
-            </div>
-            <label class="form-group-full"><input type="checkbox" id="clinicServicePublished" checked /> Publish this service to students</label>
-            <div class="student-form-actions">
-              <button type="submit" class="primary-action" id="clinicServiceSubmit">Add Service</button>
-              <button type="button" class="edit" id="clinicServiceCancelEdit" hidden>Cancel Edit</button>
-            </div>
-          </form>
-
-          <table class="table" id="clinicServicesTable">
-            <thead>
-              <tr><th>Service</th><th>Availability</th><th>Daily Capacity</th><th>Status</th><th>Actions</th></tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </section>
-
-        <!-- Student Queries Section -->
-        <section id="queries">
-          <div class="section-header">
-            <div>
-              <span>Response Center</span>
-              <h1>Student Queries & Requests</h1>
-            </div>
-            <p>Monitor student messages and respond to clinic-related concerns.</p>
-          </div>
-
-          <div class="queries-container">
-            <table class="table" id="queriesTable">
-              <thead>
-                <tr>
-                  <th>Student Name</th>
-                  <th>Student ID</th>
-                  <th>Query Type</th>
-                  <th>Message</th>
-                  <th>Date Submitted</th>
-                  <th>Status</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody id="queriesTableBody"></tbody>
-            </table>
-          </div>
-          <div class="chat-update-note">Use this thread to exchange messages with students. Messages refresh every 4 seconds while this conversation is open. Students and staff may not be online at the same time, so replies are not guaranteed to be immediate.</div>
-          <div class="query-chat-panel" id="queryChatPanel" hidden aria-labelledby="queryChatTitle">
-            <div class="query-chat-header">
-              <div>
-                <h3 id="queryChatTitle">Student conversation</h3>
-                <p id="queryChatSubtitle">Reply to the student who submitted this query.</p>
+              <p class="eyebrow" id="staffDashboardEyebrow">Clinic Staff Workspace</p>
+              <h1>CTU E-Clinic</h1>
+              <p class="page-subtitle" id="staffDashboardSubtitle">Manage appointments, service availability, and student queries.</p>
+              <div class="hero-actions">
+                <a href="#students" class="admin-only"><i class="fa-solid fa-users" aria-hidden="true"></i> Manage Students</a>
+                <a href="#appointments"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Review Appointments</a>
+                <a href="#queries"><i class="fa-solid fa-comments" aria-hidden="true"></i> Check Queries</a>
               </div>
-              <button type="button" class="query-chat-close" onclick="closeQueryChat()">Close chat</button>
             </div>
-            <div class="query-chat-status" id="queryChatStatus" role="status"></div>
-            <div class="query-chat-messages" id="queryChatMessages" role="log" aria-live="polite" aria-relevant="additions"></div>
-            <form class="query-chat-form" onsubmit="sendQueryMessage(event)">
-              <label class="visually-hidden" for="queryChatInput">Your message</label>
-              <textarea id="queryChatInput" rows="2" maxlength="4000" placeholder="Write a message..." required></textarea>
-              <button class="primary-action" type="submit">Send message</button>
-            </form>
-          </div>
-        </section>
-
-        <section id="password-resets" class="admin-only">
-          <div class="section-header">
-            <div>
-              <span>Account Support</span>
-              <h1>Password Resets</h1>
+            <div class="hero-panel">
+              <span class="hero-label">Clinic Operations</span>
+              <strong>Ready for review</strong>
+              <small>Switch modules from the left rail or toggle All Sections above for full-page overview.</small>
             </div>
-            <p>Verify the student's identity in person before generating a temporary password.</p>
-          </div>
+          </header>
 
-          <div class="password-reset-panel">
-            <h3>Find a student account</h3>
-            <p>Search by student name or ID. The temporary password is shown once, expires after 24 hours, and must be changed at the student's next login.</p>
-            <form id="passwordResetSearchForm" class="password-reset-search-form" onsubmit="searchPasswordResetAccounts(event)">
-              <label for="passwordResetSearch">Student name or ID</label>
+          <!-- Dashboard View -->
+          <section id="dashboard" class="app-view">
+            <div class="section-header">
               <div>
-                <input type="search" id="passwordResetSearch" maxlength="100" autocomplete="off" placeholder="Enter at least 2 characters" required />
-                <button type="submit">Search</button>
+                <span>Operations</span>
+                <h1>Dashboard</h1>
               </div>
-            </form>
-            <p id="passwordResetSearchStatus" class="password-reset-status" role="status"></p>
-            <div id="passwordResetResults"></div>
-          </div>
+              <p>Track clinic workload, pending requests, and recent student activity.</p>
+            </div>
 
-          <div class="temporary-password-notice" id="temporaryPasswordNotice" hidden aria-live="polite">
-            <h3>Temporary password generated</h3>
-            <p>Give this password to the verified student privately. It will not be shown again after you dismiss this notice or leave the page.</p>
-            <code id="temporaryPasswordValue"></code>
-            <p class="temporary-password-expiry">Expires in 24 hours. The student must choose a new password at their next login.</p>
-            <div>
-              <button type="button" class="edit" onclick="copyTemporaryPassword()">Copy password</button>
-              <button type="button" class="delete" onclick="clearTemporaryPassword()">Dismiss</button>
-            </div>
-          </div>
-        </section>
+            <div class="cards">
+              <div class="card">
+                <h3>Total Appointments</h3>
+                <p id="totalAppointments">0</p>
+              </div>
 
-        <section id="nurse-accounts" class="admin-only">
-          <div class="section-header">
-            <div>
-              <span>Account Management</span>
-              <h1>Nurse Accounts</h1>
-            </div>
-            <p>Create or remove nurse access. Share initial passwords privately and ask nurses to change them after signing in.</p>
-          </div>
-          <form class="student-form" id="nurseAccountForm">
-            <div class="form-group">
-              <label for="nurseUsername">Username</label>
-              <input type="text" id="nurseUsername" maxlength="100" autocomplete="off" required />
-            </div>
-            <div class="form-group">
-              <label for="nurseInitialPassword">Initial password (at least 12 characters)</label>
-              <input type="password" id="nurseInitialPassword" minlength="12" maxlength="72" autocomplete="new-password" required />
-            </div>
-            <div class="student-form-actions">
-              <button type="submit" class="primary-action">Create Nurse Account</button>
-            </div>
-          </form>
-          <table class="table" id="nurseAccountsTable">
-            <thead><tr><th>Username</th><th>Actions</th></tr></thead>
-            <tbody></tbody>
-          </table>
-        </section>
+              <div class="card admin-only">
+                <h3>Total Students</h3>
+                <p id="totalStudents">0</p>
+              </div>
 
-        <section id="staff-account-settings">
-          <div class="section-header">
-            <div>
-              <span>Account Settings</span>
-              <h1>Change Password</h1>
+              <div class="card">
+                <h3>Total Queries</h3>
+                <p id="totalQueries">0</p>
+              </div>
+
+              <div class="card">
+                <h3>Pending Requests</h3>
+                <p id="todayAppointments">0</p>
+              </div>
             </div>
-            <p>Use your current password to set a new password for your staff account.</p>
-          </div>
-          <div class="student-form">
-            <div class="form-group">
-              <label for="currentPassword">Current password</label>
-              <input type="password" id="currentPassword" autocomplete="current-password" />
-            </div>
-            <div class="form-group">
-              <label for="newPassword">New password</label>
-              <input type="password" id="newPassword" minlength="8" maxlength="72" autocomplete="new-password" />
-              <div class="password-guidance" id="newPasswordGuidance" aria-live="polite">
-                <span data-password-count>0 / 8 characters (minimum 8)</span>
-                <span class="password-strength-label" data-password-strength>Enter a password</span>
-                <div class="password-strength-meter" role="meter" aria-label="New password strength" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
-                  <span></span>
+
+            <div class="dashboard-grid">
+              <div class="chart-box">
+                <h3>Clinic Activity (Weekly)</h3>
+                <canvas id="activityChart"></canvas>
+                <p id="chartErrorMessage" style="color: #991b1b; display:none; margin-top: 0.5rem;"></p>
+              </div>
+
+              <div class="activity-box">
+                <h3>Recent Activity</h3>
+                <div class="table-scroll">
+                  <table class="table">
+                    <thead>
+                      <tr>
+                        <th>Student</th>
+                        <th>Action</th>
+                        <th>Date</th>
+                      </tr>
+                    </thead>
+                    <tbody id="activityTable"></tbody>
+                  </table>
                 </div>
               </div>
             </div>
-            <div class="form-group">
-              <label for="confirmPassword">Confirm new password</label>
-              <input type="password" id="confirmPassword" minlength="8" maxlength="72" autocomplete="new-password" />
-              <span class="password-match" id="confirmPasswordMatch" role="status" aria-live="polite">Re-enter your new password to confirm it.</span>
+          </section>
+
+          <!-- Students Log View -->
+          <section id="students" class="app-view admin-only">
+            <div class="section-header">
+              <div>
+                <span>Records</span>
+                <h2>Students Log</h2>
+              </div>
+              <p>Add, update, and maintain student record entries.</p>
             </div>
-            <div class="student-form-actions">
-              <button type="button" class="primary-action" onclick="updatePassword()">Update Password</button>
+
+            <div class="student-form">
+              <div class="form-group">
+                <label for="studentFirstName"><i class="fas fa-user" aria-hidden="true"></i> First Name</label>
+                <input type="text" id="studentFirstName" maxlength="100" autocomplete="given-name" placeholder="Enter first name" required />
+              </div>
+              <div class="form-group">
+                <label for="studentLastName"><i class="fas fa-user" aria-hidden="true"></i> Last Name</label>
+                <input type="text" id="studentLastName" maxlength="100" autocomplete="family-name" placeholder="Enter last name" required />
+              </div>
+              <div class="form-group">
+                <label for="idNumber"><i class="fas fa-id-card" aria-hidden="true"></i> Student ID</label>
+                <input type="text" id="idNumber" maxlength="50" autocomplete="off" placeholder="Enter student ID" required />
+              </div>
+              <div class="form-group">
+                <label for="course"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Program</label>
+                <select id="course" required>
+                  <option value="">Select program</option>
+                  <option value="BEED">BEED - Bachelor of Elementary Education</option>
+                  <option value="BIT-Automotive">BIT-Automotive - Bachelor of Industrial Technology major in Automotive Technology</option>
+                  <option value="BIT-Computer">BIT-Computer - Bachelor of Industrial Technology major in Computer Technology</option>
+                  <option value="BIT-Electronics">BIT-Electronics - Bachelor of Industrial Technology major in Electronics Technology</option>
+                  <option value="BSED-Mathematics">BSED-Mathematics - Bachelor of Secondary Education major in Mathematics</option>
+                  <option value="BSFI">BSFI - Bachelor of Science in Fisheries</option>
+                  <option value="BSHM">BSHM - Bachelor of Science in Hospitality Management</option>
+                  <option value="BSIE">BSIE - Bachelor of Science in Industrial Engineering</option>
+                  <option value="BSIT">BSIT - Bachelor of Science in Information Technology</option>
+                  <option value="BTLEd-HE">BTLEd-HE - Bachelor of Technology and Livelihood Education major in Home Economics</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="yearLevel"><i class="fas fa-calendar-alt" aria-hidden="true"></i> Year Level</label>
+                <select id="yearLevel" required>
+                  <option value="">Select year level</option>
+                  <option value="1">1st Year</option>
+                  <option value="2">2nd Year</option>
+                  <option value="3">3rd Year</option>
+                  <option value="4">4th Year</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="section"><i class="fas fa-layer-group" aria-hidden="true"></i> Section / Block</label>
+                <select id="section" required>
+                  <option value="">Select section or block</option>
+                  <option value="A">A</option>
+                  <option value="B">B</option>
+                  <option value="C">C</option>
+                  <option value="D">D</option>
+                  <option value="E">E</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="shift"><i class="fas fa-clock" aria-hidden="true"></i> Class Shift</label>
+                <select id="shift" required>
+                  <option value="">Select class shift</option>
+                  <option value="Day">Day</option>
+                  <option value="Night">Night</option>
+                </select>
+              </div>
+              <div class="student-form-actions">
+                <button type="button" onclick="addStudent()">Add Student</button>
+                <button type="button" onclick="updateStudent()" style="display:none">Update Student</button>
+              </div>
             </div>
-          </div>
-        </section>
-      </main>
+
+            <div class="table-scroll">
+              <table class="table student-log-table">
+                <thead>
+                  <tr>
+                    <th>First Name</th>
+                    <th>Last Name</th>
+                    <th>Student ID</th>
+                    <th>Program</th>
+                    <th>Year Level</th>
+                    <th>Section / Block</th>
+                    <th>Shift</th>
+                    <th>Contact</th>
+                    <th>Email</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="studentTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Appointments View -->
+          <section id="appointments" class="app-view">
+            <div class="section-header">
+              <div>
+                <span>Scheduling</span>
+                <h1>Appointment Requests</h1>
+              </div>
+              <p>Review and manage student appointment requests below.</p>
+            </div>
+
+            <div class="table-scroll">
+              <table class="table" id="appointmentTable">
+                <thead>
+                  <tr>
+                    <th>Student Name</th>
+                    <th>Student ID</th>
+                    <th>Service</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Notes</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Clinic Services View -->
+          <section id="services" class="app-view">
+            <div class="section-header">
+              <div>
+                <span>Clinic Operations</span>
+                <h1>Clinic Services</h1>
+              </div>
+              <p>Publish services students can request and set the service period and daily appointment capacity.</p>
+            </div>
+
+            <form class="student-form" id="clinicServiceForm">
+              <input type="hidden" id="clinicServiceId" />
+              <div class="form-group">
+                <label for="clinicServiceName">Service name</label>
+                <input type="text" id="clinicServiceName" maxlength="150" required />
+              </div>
+              <div class="form-group">
+                <label for="clinicServiceAvailability">Availability</label>
+                <select id="clinicServiceAvailability" required>
+                  <option value="always">Always available</option>
+                  <option value="date_range">Available for a date range</option>
+                </select>
+              </div>
+              <div class="form-group service-date-field" hidden>
+                <label for="clinicServiceStart">Available from</label>
+                <input type="date" id="clinicServiceStart" />
+              </div>
+              <div class="form-group service-date-field" hidden>
+                <label for="clinicServiceEnd">Available until</label>
+                <input type="date" id="clinicServiceEnd" />
+              </div>
+              <div class="form-group">
+                <label for="clinicServiceCapacity">Maximum appointments per day (optional)</label>
+                <input type="number" id="clinicServiceCapacity" min="1" max="1000" placeholder="Unlimited" />
+              </div>
+              <div class="form-group form-group-full">
+                <label for="clinicServiceDescription">Description and availability details</label>
+                <textarea id="clinicServiceDescription" maxlength="4000" placeholder="Include service details, clinic days/hours, or preparation instructions."></textarea>
+              </div>
+              <label class="form-group-full checkbox-field"><input type="checkbox" id="clinicServicePublished" checked /> Publish this service to students</label>
+              <div class="student-form-actions">
+                <button type="submit" class="primary-action" id="clinicServiceSubmit">Add Service</button>
+                <button type="button" class="edit" id="clinicServiceCancelEdit" hidden>Cancel Edit</button>
+              </div>
+            </form>
+
+            <div class="table-scroll">
+              <table class="table" id="clinicServicesTable">
+                <thead>
+                  <tr><th>Service</th><th>Availability</th><th>Daily Capacity</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Student Queries View -->
+          <section id="queries" class="app-view">
+            <div class="section-header">
+              <div>
+                <span>Response Center</span>
+                <h1>Student Queries &amp; Requests</h1>
+              </div>
+              <p>Monitor student messages and respond to clinic-related concerns.</p>
+            </div>
+
+            <div class="queries-container">
+              <div class="table-scroll">
+                <table class="table" id="queriesTable">
+                  <thead>
+                    <tr>
+                      <th>Student Name</th>
+                      <th>Student ID</th>
+                      <th>Query Type</th>
+                      <th>Message</th>
+                      <th>Date Submitted</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="queriesTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="chat-update-note">Use this thread to exchange messages with students. Messages refresh every 4 seconds while this conversation is open. Students and staff may not be online at the same time, so replies are not guaranteed to be immediate.</div>
+            <div class="query-chat-panel" id="queryChatPanel" hidden aria-labelledby="queryChatTitle">
+              <div class="query-chat-header">
+                <div>
+                  <h3 id="queryChatTitle">Student conversation</h3>
+                  <p id="queryChatSubtitle">Reply to the student who submitted this query.</p>
+                </div>
+                <button type="button" class="query-chat-close" onclick="closeQueryChat()">Close chat</button>
+              </div>
+              <div class="query-chat-status" id="queryChatStatus" role="status"></div>
+              <div class="query-chat-messages" id="queryChatMessages" role="log" aria-live="polite" aria-relevant="additions"></div>
+              <form class="query-chat-form" onsubmit="sendQueryMessage(event)">
+                <label class="visually-hidden" for="queryChatInput">Your message</label>
+                <textarea id="queryChatInput" rows="2" maxlength="4000" placeholder="Write a message..." required></textarea>
+                <button class="primary-action" type="submit">Send message</button>
+              </form>
+            </div>
+          </section>
+
+          <!-- Password Resets View -->
+          <section id="password-resets" class="app-view admin-only">
+            <div class="section-header">
+              <div>
+                <span>Account Support</span>
+                <h1>Password Resets</h1>
+              </div>
+              <p>Verify the student's identity in person before generating a temporary password.</p>
+            </div>
+
+            <div class="password-reset-panel">
+              <h3>Find a student account</h3>
+              <p>Search by student name or ID. The temporary password is shown once, expires after 24 hours, and must be changed at the student's next login.</p>
+              <form id="passwordResetSearchForm" class="password-reset-search-form" onsubmit="searchPasswordResetAccounts(event)">
+                <label for="passwordResetSearch">Student name or ID</label>
+                <div>
+                  <input type="search" id="passwordResetSearch" maxlength="100" autocomplete="off" placeholder="Enter at least 2 characters" required />
+                  <button type="submit">Search</button>
+                </div>
+              </form>
+              <p id="passwordResetSearchStatus" class="password-reset-status" role="status"></p>
+              <div id="passwordResetResults" class="password-reset-results"></div>
+            </div>
+
+            <div class="temporary-password-notice" id="temporaryPasswordNotice" hidden aria-live="polite">
+              <h3>Temporary password generated</h3>
+              <p>Give this password to the verified student privately. It will not be shown again after you dismiss this notice or leave the page.</p>
+              <code id="temporaryPasswordValue"></code>
+              <p class="temporary-password-expiry">Expires in 24 hours. The student must choose a new password at their next login.</p>
+              <div>
+                <button type="button" class="edit" onclick="copyTemporaryPassword()">Copy password</button>
+                <button type="button" class="delete" onclick="clearTemporaryPassword()">Dismiss</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Nurse Accounts View -->
+          <section id="nurse-accounts" class="app-view admin-only">
+            <div class="section-header">
+              <div>
+                <span>Account Management</span>
+                <h1>Nurse Accounts</h1>
+              </div>
+              <p>Create or remove nurse access. Share initial passwords privately and ask nurses to change them after signing in.</p>
+            </div>
+            <form class="student-form" id="nurseAccountForm">
+              <div class="form-group">
+                <label for="nurseUsername">Username</label>
+                <input type="text" id="nurseUsername" maxlength="100" autocomplete="off" required />
+              </div>
+              <div class="form-group">
+                <label for="nurseInitialPassword">Initial password (at least 12 characters)</label>
+                <input type="password" id="nurseInitialPassword" minlength="12" maxlength="72" autocomplete="new-password" required />
+              </div>
+              <div class="student-form-actions">
+                <button type="submit" class="primary-action">Create Nurse Account</button>
+              </div>
+            </form>
+            <div class="table-scroll">
+              <table class="table" id="nurseAccountsTable">
+                <thead><tr><th>Username</th><th>Actions</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Staff Account Settings View -->
+          <section id="staff-account-settings" class="app-view">
+            <div class="section-header">
+              <div>
+                <span>Account Settings</span>
+                <h1>Change Password</h1>
+              </div>
+              <p>Use your current password to set a new password for your staff account.</p>
+            </div>
+            <div class="student-form">
+              <div class="form-group">
+                <label for="currentPassword">Current password</label>
+                <input type="password" id="currentPassword" autocomplete="current-password" />
+              </div>
+              <div class="form-group">
+                <label for="newPassword">New password</label>
+                <input type="password" id="newPassword" minlength="8" maxlength="72" autocomplete="new-password" />
+                <div class="password-guidance" id="newPasswordGuidance" aria-live="polite">
+                  <span data-password-count>0 / 8 characters (minimum 8)</span>
+                  <span class="password-strength-label" data-password-strength>Enter a password</span>
+                  <div class="password-strength-meter" role="meter" aria-label="New password strength" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
+                    <span></span>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="confirmPassword">Confirm new password</label>
+                <input type="password" id="confirmPassword" minlength="8" maxlength="72" autocomplete="new-password" />
+                <span class="password-match" id="confirmPasswordMatch" role="status" aria-live="polite">Re-enter your new password to confirm it.</span>
+              </div>
+              <div class="student-form-actions">
+                <button type="button" class="primary-action" onclick="updatePassword()">Update Password</button>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
     </div>
 
     <dialog id="appointmentScheduleDialog" aria-labelledby="scheduleAppointmentTitle">
@@ -456,6 +505,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="password-ui.js?v=student-profile-1"></script>
-    <script src="script-enhanced.js?v=nurse-services-1"></script>
+    <script src="script-enhanced.js?v=aegis-1"></script>
+    <script src="app-shell.js?v=aegis-1"></script>
 </body>
 </html>

@@ -1,0 +1,104 @@
+/* ==========================================================================
+   Aegis Clinical Design System — CTU-DB E-Clinic Separate System
+   Tokens, Typography & Shared Primitives
+   ========================================================================== */
+
+:root {
+    /* Core Brand Palette — Evergreen Slate + Vitality Jade + CTU Amber */
+    --brand-950: #071e1a;
+    --brand-900: #0c2d27;
+    --brand-800: #113e36;
+    --brand-700: #0f574d;
+    --jade-600: #0d9488;
+    --jade-500: #14b8a6;
+    --jade-100: #ccfbf1;
+    --jade-50: #f0fdfa;
+
+    --amber-500: #f59e0b;
+    --amber-400: #fbbf24;
+    --amber-100: #fef3c7;
+    --amber-800: #92400e;
+
+    /* Clinical Mineral Surfaces */
+    --canvas: #f5f7f6;
+    --surface: #ffffff;
+    --surface-subtle: #f8faf9;
+    --surface-muted: #eff3f2;
+    --border-hairline: #e2e8e6;
+    --border-strong: #cdd7d4;
+
+    /* Ink Hierarchy */
+    --ink-950: #0b1614;
+    --ink-800: #1f2e2b;
+    --ink-600: #4a5b57;
+    --ink-400: #72837f;
+
+    /* Semantic Statuses */
+    --ok-bg: #dcfce7;
+    --ok-fg: #166534;
+    --warn-bg: #fef3c7;
+    --warn-fg: #92400e;
+    --err-bg: #fee2e2;
+    --err-fg: #991b1b;
+    --info-bg: #e0f2fe;
+    --info-fg: #075985;
+
+    /* Elevation & Radii */
+    --shadow-xs: 0 1px 2px rgba(7, 30, 26, 0.04);
+    --shadow-sm: 0 6px 18px rgba(7, 30, 26, 0.05);
+    --shadow-md: 0 16px 38px rgba(7, 30, 26, 0.08);
+    --shadow-lg: 0 28px 64px rgba(7, 30, 26, 0.14);
+
+    --r-sm: 10px;
+    --r-md: 14px;
+    --r-lg: 20px;
+    --r-xl: 26px;
+    --r-pill: 999px;
+
+    /* Typography */
+    --font-display: "Outfit", "Segoe UI", system-ui, sans-serif;
+    --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font-sans);
+    color: var(--ink-950);
+    background-color: var(--canvas);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+}
+
+.mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}

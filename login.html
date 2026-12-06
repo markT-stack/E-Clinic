@@ -2,216 +2,266 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>CTU E-Clinic - Login</title>
+    <title>CTU E-Clinic - Portal Sign In</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
-    <link rel="stylesheet" href="login.css?v=student-signup-2" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="login.css?v=aegis-1" />
   </head>
   <body>
-    <div class="login-wrapper">
-      <a class="back-home" onclick="window.location.href='landing.html'">← Back to Home</a>
-      <div class="login-container">
-        <div class="tab-buttons">
-          <button id="loginTab" class="active">Login</button>
-          <button id="signupTab">Sign Up</button>
-        </div>
+    <div class="auth-split">
+      <aside class="auth-brand-pane">
+        <a class="back-home" href="landing.html">
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+          <span>Back to Overview</span>
+        </a>
 
-        <div class="logo-section">
-          <img src="CTU Logo (Cebu Technological University).jpg" alt="CTU Logo" class="login-logo" />
-          <h3>Welcome to CTU E-Clinic</h3>
-        </div>
-
-        <form class="login-form" id="loginForm">
-        <h2>CTU E-Clinic Login</h2>
-
-        <div class="input-group">
-          <label for="loginUsername"><i class="fas fa-user" aria-hidden="true"></i> Username or Student ID</label>
-          <div class="input-wrapper">
-            <i class="fas fa-user input-icon" aria-hidden="true"></i>
-            <input type="text" id="loginUsername" autocomplete="username" placeholder="Enter username or student ID" required />
-          </div>
-        </div>
-
-        <div class="input-group">
-          <label for="loginPassword"><i class="fas fa-lock" aria-hidden="true"></i> Password</label>
-          <div class="input-wrapper">
-            <i class="fas fa-lock input-icon" aria-hidden="true"></i>
-            <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Enter your password" required />
-          </div>
-        </div>
-
-        <button type="submit">Login</button>
-        <p id="loginErrorMsg"></p>
-        <p class="forgot-link"><a href="#forgot-password-info" id="forgotPasswordLink" aria-expanded="false">Forgot Password?</a></p>
-        <p class="forgot-password-help" id="forgotPasswordInfo" hidden>
-          Visit the clinic with your student ID and ask an administrator for a password reset. Staff will verify your identity and give you a temporary password that must be changed at your next login.
-        </p>
-      </form>
-
-      <form class="login-form password-reset-form" id="passwordResetForm" style="display: none">
-        <h2 id="passwordResetTitle">Set a new password</h2>
-        <p id="passwordResetMessage" role="status">Your temporary password was accepted. Set a new password to continue.</p>
-        <div id="passwordResetFields">
-          <div class="input-group">
-            <label for="forcedNewPassword"><i class="fas fa-key" aria-hidden="true"></i> New Password</label>
-            <div class="input-wrapper">
-              <i class="fas fa-lock input-icon" aria-hidden="true"></i>
-              <input type="password" id="forcedNewPassword" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Choose a new password" required />
+        <div class="brand-hero">
+          <div class="brand-crest">
+            <img src="CTU Logo (Cebu Technological University).jpg" alt="CTU Logo" class="login-logo" />
+            <div>
+              <span>Aegis Health System</span>
+              <h3>CTU E-Clinic</h3>
             </div>
-            <div class="password-guidance" id="forcedPasswordGuidance" aria-live="polite">
-              <span data-password-count>0 / 8 characters (minimum 8)</span>
-              <span class="password-strength-label" data-password-strength>Enter a password</span>
-              <div class="password-strength-meter" role="meter" aria-label="New password strength" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
-                <span></span>
+          </div>
+
+          <h1>Campus clinical care in one unified portal.</h1>
+          <p>Sign in with your student or staff credentials to schedule clinic services, update medical records, or respond to student queries.</p>
+
+          <ul class="brand-checklist">
+            <li><i class="fa-solid fa-check" aria-hidden="true"></i> Published campus clinic services &amp; daily limits</li>
+            <li><i class="fa-solid fa-check" aria-hidden="true"></i> Real-time threaded student-nurse messaging</li>
+            <li><i class="fa-solid fa-check" aria-hidden="true"></i> Role-aware Student, Nurse &amp; Admin workspaces</li>
+          </ul>
+        </div>
+
+        <footer class="brand-footer">
+          &copy; 2026 CTU E-Clinic &bull; Cebu Technological University &ndash; Daanbantayan Campus
+        </footer>
+      </aside>
+
+      <main class="auth-form-pane">
+        <div class="login-wrapper">
+          <div class="login-container">
+            <div class="tab-buttons">
+              <button id="loginTab" type="button" class="active">Sign In</button>
+              <button id="signupTab" type="button">Student Sign Up</button>
+            </div>
+
+            <form class="login-form" id="loginForm">
+              <h2>Welcome back</h2>
+              <p class="form-sub">Enter your username or registered Student ID to continue.</p>
+
+              <div class="input-group">
+                <label for="loginUsername"><i class="fas fa-user" aria-hidden="true"></i> Username or Student ID</label>
+                <div class="input-wrapper">
+                  <i class="fas fa-user input-icon" aria-hidden="true"></i>
+                  <input type="text" id="loginUsername" autocomplete="username" placeholder="Enter username or student ID" required />
+                </div>
               </div>
-            </div>
+
+              <div class="input-group">
+                <label for="loginPassword"><i class="fas fa-lock" aria-hidden="true"></i> Password</label>
+                <div class="input-wrapper">
+                  <i class="fas fa-lock input-icon" aria-hidden="true"></i>
+                  <input type="password" id="loginPassword" class="has-toggle" autocomplete="current-password" placeholder="Enter your password" required />
+                  <button type="button" class="password-toggle" data-toggle-target="loginPassword" aria-label="Show password">
+                    <i class="fa-regular fa-eye" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+
+              <button type="submit">Sign In to Portal</button>
+              <p id="loginErrorMsg"></p>
+              <p class="forgot-link"><a href="#forgot-password-info" id="forgotPasswordLink" aria-expanded="false">Forgot Password?</a></p>
+              <p class="forgot-password-help" id="forgotPasswordInfo" hidden>
+                Visit the clinic with your Student ID and ask an administrator for a password reset. Staff will verify your identity and give you a temporary password that must be changed at your next login.
+              </p>
+            </form>
+
+            <form class="login-form password-reset-form" id="passwordResetForm" style="display: none">
+              <h2 id="passwordResetTitle">Set a new password</h2>
+              <p id="passwordResetMessage" class="form-sub" role="status">Your temporary password was accepted. Set a new password to continue.</p>
+              <div id="passwordResetFields">
+                <div class="input-group">
+                  <label for="forcedNewPassword"><i class="fas fa-key" aria-hidden="true"></i> New Password</label>
+                  <div class="input-wrapper">
+                    <i class="fas fa-lock input-icon" aria-hidden="true"></i>
+                    <input type="password" id="forcedNewPassword" class="has-toggle" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Choose a new password" required />
+                    <button type="button" class="password-toggle" data-toggle-target="forcedNewPassword" aria-label="Show password">
+                      <i class="fa-regular fa-eye" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                  <div class="password-guidance" id="forcedPasswordGuidance" aria-live="polite">
+                    <span data-password-count>0 / 8 characters (minimum 8)</span>
+                    <span class="password-strength-label" data-password-strength>Enter a password</span>
+                    <div class="password-strength-meter" role="meter" aria-label="New password strength" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
+                      <span></span>
+                    </div>
+                  </div>
+                </div>
+                <div class="input-group">
+                  <label for="forcedConfirmPassword"><i class="fas fa-check-circle" aria-hidden="true"></i> Confirm New Password</label>
+                  <div class="input-wrapper">
+                    <i class="fas fa-lock input-icon" aria-hidden="true"></i>
+                    <input type="password" id="forcedConfirmPassword" class="has-toggle" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Confirm your new password" required />
+                    <button type="button" class="password-toggle" data-toggle-target="forcedConfirmPassword" aria-label="Show password">
+                      <i class="fa-regular fa-eye" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                  <span class="password-match" id="forcedPasswordMatch" role="status" aria-live="polite">Re-enter your new password to confirm it.</span>
+                </div>
+                <button type="submit">Update Password</button>
+              </div>
+              <p id="passwordResetError" role="status"></p>
+              <button type="button" class="password-reset-signout" id="passwordResetSignout">Sign out</button>
+            </form>
+
+            <!-- Sign Up Form -->
+            <form class="signup-form" id="signupForm" style="display: none">
+              <h2>Activate Student Account</h2>
+              <p class="form-sub">Use a Student ID already registered in the campus clinic roster.</p>
+
+              <div class="signup-section-label"><i class="fa-solid fa-id-badge" aria-hidden="true"></i> Identity</div>
+
+              <div class="input-group">
+                <label for="signupFirstName"><i class="fas fa-user" aria-hidden="true"></i> First Name</label>
+                <div class="input-wrapper">
+                  <i class="fas fa-user input-icon" aria-hidden="true"></i>
+                  <input type="text" id="signupFirstName" maxlength="100" autocomplete="given-name" placeholder="First name" required />
+                </div>
+              </div>
+
+              <div class="input-group">
+                <label for="signupLastName"><i class="fas fa-user" aria-hidden="true"></i> Last Name</label>
+                <div class="input-wrapper">
+                  <i class="fas fa-user input-icon" aria-hidden="true"></i>
+                  <input type="text" id="signupLastName" maxlength="100" autocomplete="family-name" placeholder="Last name" required />
+                </div>
+              </div>
+
+              <div class="input-group">
+                <label for="signupUsername"><i class="fas fa-at" aria-hidden="true"></i> Username</label>
+                <div class="input-wrapper">
+                  <i class="fas fa-user-tag input-icon" aria-hidden="true"></i>
+                  <input type="text" id="signupUsername" maxlength="100" autocomplete="username" placeholder="Choose a username" required />
+                </div>
+              </div>
+
+              <div class="input-group">
+                <label for="signupStudentId"><i class="fas fa-id-card" aria-hidden="true"></i> Student ID</label>
+                <div class="input-wrapper">
+                  <i class="fas fa-id-card input-icon" aria-hidden="true"></i>
+                  <input type="text" id="signupStudentId" maxlength="50" autocomplete="off" placeholder="Your student ID" required />
+                </div>
+              </div>
+
+              <div class="signup-section-label"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> Academic Details</div>
+
+              <div class="input-group">
+                <label for="signupProgram"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Program</label>
+                <div class="input-wrapper">
+                  <i class="fas fa-graduation-cap input-icon" aria-hidden="true"></i>
+                  <select id="signupProgram" required>
+                    <option value="">Select your program</option>
+                    <option value="BEED">BEED - Bachelor of Elementary Education</option>
+                    <option value="BIT-Automotive">BIT-Automotive - Bachelor of Industrial Technology major in Automotive Technology</option>
+                    <option value="BIT-Computer">BIT-Computer - Bachelor of Industrial Technology major in Computer Technology</option>
+                    <option value="BIT-Electronics">BIT-Electronics - Bachelor of Industrial Technology major in Electronics Technology</option>
+                    <option value="BSED-Mathematics">BSED-Mathematics - Bachelor of Secondary Education major in Mathematics</option>
+                    <option value="BSFI">BSFI - Bachelor of Science in Fisheries</option>
+                    <option value="BSHM">BSHM - Bachelor of Science in Hospitality Management</option>
+                    <option value="BSIE">BSIE - Bachelor of Science in Industrial Engineering</option>
+                    <option value="BSIT">BSIT - Bachelor of Science in Information Technology</option>
+                    <option value="BTLEd-HE">BTLEd-HE - Bachelor of Technology and Livelihood Education major in Home Economics</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="input-group">
+                <label for="signupYearLevel"><i class="fas fa-calendar-alt" aria-hidden="true"></i> Year Level</label>
+                <div class="input-wrapper">
+                  <i class="fas fa-calendar-alt input-icon" aria-hidden="true"></i>
+                  <select id="signupYearLevel" required>
+                    <option value="">Select year level</option>
+                    <option value="1">1st Year</option>
+                    <option value="2">2nd Year</option>
+                    <option value="3">3rd Year</option>
+                    <option value="4">4th Year</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="input-group">
+                <label for="signupSection"><i class="fas fa-layer-group" aria-hidden="true"></i> Section / Block</label>
+                <div class="input-wrapper">
+                  <i class="fas fa-layer-group input-icon" aria-hidden="true"></i>
+                  <select id="signupSection" required>
+                    <option value="">Select section or block</option>
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                    <option value="E">E</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="input-group">
+                <label for="signupShift"><i class="fas fa-clock" aria-hidden="true"></i> Class Shift</label>
+                <div class="input-wrapper">
+                  <i class="fas fa-clock input-icon" aria-hidden="true"></i>
+                  <select id="signupShift" required>
+                    <option value="">Select class shift</option>
+                    <option value="Day">Day</option>
+                    <option value="Night">Night</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="signup-section-label"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Credentials</div>
+
+              <div class="input-group">
+                <label for="signupPassword"><i class="fas fa-key" aria-hidden="true"></i> Password</label>
+                <div class="input-wrapper">
+                  <i class="fas fa-lock input-icon" aria-hidden="true"></i>
+                  <input type="password" id="signupPassword" class="has-toggle" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Create a password" required />
+                  <button type="button" class="password-toggle" data-toggle-target="signupPassword" aria-label="Show password">
+                    <i class="fa-regular fa-eye" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <div class="password-guidance" id="signupPasswordGuidance" aria-live="polite">
+                  <span data-password-count>0 / 8 characters (minimum 8)</span>
+                  <span class="password-strength-label" data-password-strength>Enter a password</span>
+                  <div class="password-strength-meter" role="meter" aria-label="Password strength" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
+                    <span></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="input-group">
+                <label for="signupConfirmPassword"><i class="fas fa-check-circle" aria-hidden="true"></i> Confirm Password</label>
+                <div class="input-wrapper">
+                  <i class="fas fa-lock input-icon" aria-hidden="true"></i>
+                  <input type="password" id="signupConfirmPassword" class="has-toggle" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Confirm your password" required />
+                  <button type="button" class="password-toggle" data-toggle-target="signupConfirmPassword" aria-label="Show password">
+                    <i class="fa-regular fa-eye" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <span class="password-match" id="signupPasswordMatch" role="status" aria-live="polite">Re-enter your password to confirm it.</span>
+              </div>
+
+              <button type="submit">Create Student Account</button>
+              <p id="signupErrorMsg" role="status"></p>
+            </form>
           </div>
-          <div class="input-group">
-            <label for="forcedConfirmPassword"><i class="fas fa-check-circle" aria-hidden="true"></i> Confirm New Password</label>
-            <div class="input-wrapper">
-              <i class="fas fa-lock input-icon" aria-hidden="true"></i>
-              <input type="password" id="forcedConfirmPassword" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Confirm your new password" required />
-            </div>
-            <span class="password-match" id="forcedPasswordMatch" role="status" aria-live="polite">Re-enter your new password to confirm it.</span>
-          </div>
-          <button type="submit">Update Password</button>
         </div>
-        <p id="passwordResetError" role="status"></p>
-        <button type="button" class="password-reset-signout" id="passwordResetSignout">Sign out</button>
-      </form>
-
-      <!-- Sign Up Form -->
-      <form class="signup-form" id="signupForm" style="display: none">
-        <h2>CTU E-Clinic Sign Up</h2>
-
-        <div class="input-group">
-          <label for="signupFirstName"><i class="fas fa-user" aria-hidden="true"></i> First Name</label>
-          <div class="input-wrapper">
-            <i class="fas fa-user input-icon" aria-hidden="true"></i>
-            <input type="text" id="signupFirstName" maxlength="100" autocomplete="given-name" placeholder="Enter your first name" required />
-          </div>
-        </div>
-
-        <div class="input-group">
-          <label for="signupLastName"><i class="fas fa-user" aria-hidden="true"></i> Last Name</label>
-          <div class="input-wrapper">
-            <i class="fas fa-user input-icon" aria-hidden="true"></i>
-            <input type="text" id="signupLastName" maxlength="100" autocomplete="family-name" placeholder="Enter your last name" required />
-          </div>
-        </div>
-
-        <div class="input-group">
-          <label for="signupUsername"><i class="fas fa-at" aria-hidden="true"></i> Username</label>
-          <div class="input-wrapper">
-            <i class="fas fa-user-tag input-icon" aria-hidden="true"></i>
-            <input type="text" id="signupUsername" maxlength="100" autocomplete="username" placeholder="Choose a username" required />
-          </div>
-        </div>
-
-        <div class="input-group">
-          <label for="signupStudentId"><i class="fas fa-id-card" aria-hidden="true"></i> Student ID</label>
-          <div class="input-wrapper">
-            <i class="fas fa-id-card input-icon" aria-hidden="true"></i>
-            <input type="text" id="signupStudentId" maxlength="50" autocomplete="off" placeholder="Enter your student ID" required />
-          </div>
-        </div>
-
-        <div class="input-group">
-          <label for="signupProgram"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Program</label>
-          <div class="input-wrapper">
-            <i class="fas fa-graduation-cap input-icon" aria-hidden="true"></i>
-            <select id="signupProgram" required>
-              <option value="">Select your program</option>
-              <option value="BEED">BEED - Bachelor of Elementary Education</option>
-              <option value="BIT-Automotive">BIT-Automotive - Bachelor of Industrial Technology major in Automotive Technology</option>
-              <option value="BIT-Computer">BIT-Computer - Bachelor of Industrial Technology major in Computer Technology</option>
-              <option value="BIT-Electronics">BIT-Electronics - Bachelor of Industrial Technology major in Electronics Technology</option>
-              <option value="BSED-Mathematics">BSED-Mathematics - Bachelor of Secondary Education major in Mathematics</option>
-              <option value="BSFI">BSFI - Bachelor of Science in Fisheries</option>
-              <option value="BSHM">BSHM - Bachelor of Science in Hospitality Management</option>
-              <option value="BSIE">BSIE - Bachelor of Science in Industrial Engineering</option>
-              <option value="BSIT">BSIT - Bachelor of Science in Information Technology</option>
-              <option value="BTLEd-HE">BTLEd-HE - Bachelor of Technology and Livelihood Education major in Home Economics</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="input-group">
-          <label for="signupYearLevel"><i class="fas fa-calendar-alt" aria-hidden="true"></i> Year Level</label>
-          <div class="input-wrapper">
-            <i class="fas fa-calendar-alt input-icon" aria-hidden="true"></i>
-            <select id="signupYearLevel" required>
-              <option value="">Select year level</option>
-              <option value="1">1st Year</option>
-              <option value="2">2nd Year</option>
-              <option value="3">3rd Year</option>
-              <option value="4">4th Year</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="input-group">
-          <label for="signupSection"><i class="fas fa-layer-group" aria-hidden="true"></i> Section / Block</label>
-          <div class="input-wrapper">
-            <i class="fas fa-layer-group input-icon" aria-hidden="true"></i>
-            <select id="signupSection" required>
-              <option value="">Select section or block</option>
-              <option value="A">A</option>
-              <option value="B">B</option>
-              <option value="C">C</option>
-              <option value="D">D</option>
-              <option value="E">E</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="input-group">
-          <label for="signupShift"><i class="fas fa-clock" aria-hidden="true"></i> Class Shift</label>
-          <div class="input-wrapper">
-            <i class="fas fa-clock input-icon" aria-hidden="true"></i>
-            <select id="signupShift" required>
-              <option value="">Select class shift</option>
-              <option value="Day">Day</option>
-              <option value="Night">Night</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="input-group">
-          <label for="signupPassword"><i class="fas fa-key" aria-hidden="true"></i> Password</label>
-          <div class="input-wrapper">
-            <i class="fas fa-lock input-icon" aria-hidden="true"></i>
-            <input type="password" id="signupPassword" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Create a password" required />
-          </div>
-          <div class="password-guidance" id="signupPasswordGuidance" aria-live="polite">
-            <span data-password-count>0 / 8 characters (minimum 8)</span>
-            <span class="password-strength-label" data-password-strength>Enter a password</span>
-            <div class="password-strength-meter" role="meter" aria-label="Password strength" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
-              <span></span>
-            </div>
-          </div>
-        </div>
-
-        <div class="input-group">
-          <label for="signupConfirmPassword"><i class="fas fa-check-circle" aria-hidden="true"></i> Confirm Password</label>
-          <div class="input-wrapper">
-            <i class="fas fa-lock input-icon" aria-hidden="true"></i>
-            <input type="password" id="signupConfirmPassword" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Confirm your password" required />
-          </div>
-          <span class="password-match" id="signupPasswordMatch" role="status" aria-live="polite">Re-enter your password to confirm it.</span>
-        </div>
-
-        <button type="submit">Sign Up</button>
-        <p id="signupErrorMsg" role="status"></p>
-      </form>
-      </div>
-
-      <footer class="login-footer">
-        <p>&copy; 2026 CTU E-Clinic. All rights reserved. | Powered by CTU Students</p>
-      </footer>
+      </main>
     </div>
 
     <script src="password-ui.js?v=student-signup-1"></script>
@@ -222,6 +272,21 @@
       const signupForm = document.getElementById("signupForm");
       const passwordResetForm = document.getElementById("passwordResetForm");
       const loginWrapper = document.querySelector(".login-wrapper");
+
+      document.querySelectorAll(".password-toggle").forEach((toggleButton) => {
+        toggleButton.addEventListener("click", () => {
+          const target = document.getElementById(toggleButton.dataset.toggleTarget);
+          if (!target) return;
+          const isPassword = target.type === "password";
+          target.type = isPassword ? "text" : "password";
+          toggleButton.setAttribute("aria-label", isPassword ? "Hide password" : "Show password");
+          const icon = toggleButton.querySelector("i");
+          if (icon) {
+            icon.classList.toggle("fa-eye", !isPassword);
+            icon.classList.toggle("fa-eye-slash", isPassword);
+          }
+        });
+      });
 
       bindPasswordStrength("signupPassword", "signupPasswordGuidance");
       bindPasswordMatch("signupPassword", "signupConfirmPassword", "signupPasswordMatch");
@@ -289,13 +354,13 @@
 
         if (!username || !password) {
           loginErrorMsg.textContent = "Please enter both username and password.";
-          loginErrorMsg.style.color = "red";
+          loginErrorMsg.style.color = "#991b1b";
           return;
         }
 
         if (window.location.protocol === 'file:') {
-          loginErrorMsg.textContent = "You're opening this page as a local file. Open http://localhost/CTU-DB%20E-Clinic/login.html to use XAMPP accounts.";
-          loginErrorMsg.style.color = "red";
+          loginErrorMsg.textContent = "You're opening this page as a local file. Open http://localhost/CTU-E-Clinic-System/login.html to use XAMPP accounts.";
+          loginErrorMsg.style.color = "#991b1b";
           return;
         }
 
@@ -322,22 +387,21 @@
             }
             sessionStorage.removeItem("passwordChangeRequired");
             sessionStorage.removeItem("passwordChangeExpired");
-            // Redirect based on user role
             const redirectUrl = result.role === 'student'
-              ? "student-dashboard.html?fresh=pro-dashboard-3"
+              ? "student-dashboard.html?fresh=aegis-1"
               : result.role === 'nurse'
-                ? "admin-dashboard.html?fresh=pro-dashboard-3#appointments"
-                : "admin-dashboard.html?fresh=pro-dashboard-3#students";
+                ? "admin-dashboard.html?fresh=aegis-1#appointments"
+                : "admin-dashboard.html?fresh=aegis-1#students";
             window.location.replace(redirectUrl);
           } else {
             loginErrorMsg.textContent = result.message || result.error || "Login failed";
-            loginErrorMsg.style.color = "red";
+            loginErrorMsg.style.color = "#991b1b";
           }
         } catch (error) {
           loginErrorMsg.textContent = error.message.includes('Failed to fetch')
             ? "Cannot reach the login API. Start Apache and MySQL in XAMPP and open the site through http://localhost."
             : "Error: " + error.message;
-          loginErrorMsg.style.color = "red";
+          loginErrorMsg.style.color = "#991b1b";
         }
       });
 
@@ -407,25 +471,25 @@
 
         if (!firstName || !lastName || !username || !studentId || !program || !yearLevel || !section || !shift || !password || !confirmPassword) {
           signupErrorMsg.textContent = "Please complete all signup fields.";
-          signupErrorMsg.style.color = "red";
+          signupErrorMsg.style.color = "#991b1b";
           return;
         }
 
         if (password.length < 8 || new TextEncoder().encode(password).length > 72) {
           signupErrorMsg.textContent = "Password must be at least 8 characters and no more than 72 bytes.";
-          signupErrorMsg.style.color = "red";
+          signupErrorMsg.style.color = "#991b1b";
           return;
         }
 
         if (password !== confirmPassword) {
           signupErrorMsg.textContent = "Passwords do not match.";
-          signupErrorMsg.style.color = "red";
+          signupErrorMsg.style.color = "#991b1b";
           return;
         }
 
         if (window.location.protocol === 'file:') {
-          signupErrorMsg.textContent = "You're opening this page as a local file. Open http://localhost/CTU-DB%20E-Clinic/login.html to create a XAMPP account.";
-          signupErrorMsg.style.color = "red";
+          signupErrorMsg.textContent = "You're opening this page as a local file. Open http://localhost/CTU-E-Clinic-System/login.html to create a XAMPP account.";
+          signupErrorMsg.style.color = "#991b1b";
           return;
         }
 
@@ -440,18 +504,18 @@
             throw new Error('The signup API did not return JSON. Start Apache and MySQL in XAMPP, then open this page through http://localhost.');
           });
           if (result.success) {
-            signupErrorMsg.style.color = "green";
-            signupErrorMsg.textContent = "Sign up successful! You can now login.";
+            signupErrorMsg.style.color = "#166534";
+            signupErrorMsg.textContent = "Sign up successful! You can now sign in.";
             loginTab.click();
           } else {
             signupErrorMsg.textContent = result.message || result.error || "Signup failed";
-            signupErrorMsg.style.color = "red";
+            signupErrorMsg.style.color = "#991b1b";
           }
         } catch (error) {
           signupErrorMsg.textContent = error.message.includes('Failed to fetch')
             ? "Cannot reach the signup API. Start Apache and MySQL in XAMPP and open the site through http://localhost."
             : "Error: " + error.message;
-          signupErrorMsg.style.color = "red";
+          signupErrorMsg.style.color = "#991b1b";
         }
       });
     </script>
