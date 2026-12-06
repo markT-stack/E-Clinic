@@ -1529,6 +1529,23 @@ function renderAppointmentTable() {
         badge.textContent = a.status || 'Pending';
         statusCell.appendChild(badge);
 
+        const reminderStatuses = {
+            sent: { label: 'Reminder sent', className: 'rem-sent' },
+            failed: { label: 'Reminder failed', className: 'rem-failed' },
+            no_email: { label: 'No email on file', className: 'rem-no-email' }
+        };
+        if (isStaff && a.status === 'Approved'
+            && Object.prototype.hasOwnProperty.call(reminderStatuses, a.reminder_status)) {
+            const reminder = reminderStatuses[a.reminder_status];
+            const reminderBadge = document.createElement('span');
+            reminderBadge.className = `rem-chip ${reminder.className}`;
+            reminderBadge.textContent = reminder.label;
+            if (a.reminder_status === 'failed') {
+                reminderBadge.title = 'Email could not be delivered';
+            }
+            statusCell.appendChild(reminderBadge);
+        }
+
         const actions = tr.insertCell();
         if (isStaff) {
             const profileButton = document.createElement('button');

@@ -34,9 +34,17 @@ function isValidAppointmentTime(?string $value): bool
 if ($method === 'GET') {
     if (isClinicStaffRole($role)) {
         $stmt = $pdo->query(
-            "SELECT a.*, cs.name AS service_name
+            "SELECT a.*, cs.name AS service_name,
+                    CASE ar.status
+                        WHEN 'skipped_no_email' THEN 'no_email'
+                        ELSE ar.status
+                    END AS reminder_status
              FROM appointments a
              LEFT JOIN clinic_services cs ON cs.id = a.service_id
+             LEFT JOIN appointment_reminders ar
+                ON ar.appointment_id = a.id
+                AND ar.appt_date = a.`date`
+                AND ar.appt_time = a.`time`
              ORDER BY a.date IS NULL DESC, a.date DESC, a.time DESC"
         );
     } else {

@@ -917,6 +917,22 @@ button.reject:hover { background: #d97706; color: white; }
 .status-badge.cancelled,
 .status-badge.error { background: var(--err-bg); color: var(--err-fg); }
 
+.rem-chip {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 6px;
+    padding: 3px 8px;
+    border-radius: var(--r-pill);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.rem-sent { background: var(--ok-bg); color: var(--ok-fg); }
+.rem-failed { background: var(--err-bg); color: var(--err-fg); }
+.rem-no-email { background: var(--warn-bg); color: var(--warn-fg); }
+
 /* Query Chat Panel */
 .chat-update-note {
     margin: 16px 0 8px;

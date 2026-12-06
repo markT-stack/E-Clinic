@@ -7,7 +7,7 @@
     left: 50%;
     transform: translateX(-50%);
     width: min(1200px, calc(100% - 32px));
-    z-index: 1000;
+    z-index: 2000;
     background: rgba(255, 255, 255, 0.84);
     border: 1px solid rgba(205, 215, 212, 0.85);
     border-radius: var(--r-pill);
@@ -268,8 +268,9 @@
     border-radius: var(--r-xl);
     overflow: hidden;
     background:
-        linear-gradient(180deg, rgba(7, 30, 26, 0.15) 0%, rgba(7, 30, 26, 0.86) 100%),
-        url("ChatGPT Image Mar 31, 2026, 10_26_40 AM.png") center / cover no-repeat;
+        linear-gradient(180deg, rgba(7, 30, 26, 0) 0%, rgba(7, 30, 26, 0) 60%, rgba(7, 30, 26, 0.55) 82%, rgba(7, 30, 26, 0.88) 100%),
+        url("ChatGPT Image Mar 31, 2026, 10_26_40 AM.png") center top / auto 118% no-repeat,
+        linear-gradient(160deg, var(--brand-900) 0%, var(--jade-600) 100%);
     border: 1px solid rgba(12, 45, 39, 0.14);
     box-shadow: var(--shadow-lg);
     padding: 24px;
@@ -299,17 +300,6 @@
 
 .frame-badge i {
     color: var(--jade-600);
-}
-
-.frame-year {
-    padding: 6px 12px;
-    border-radius: var(--r-pill);
-    background: rgba(7, 30, 26, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    color: var(--amber-400);
-    font-family: var(--font-mono);
-    font-size: 11.5px;
-    font-weight: 700;
 }
 
 .frame-bottom {
@@ -693,6 +683,9 @@
 }
 
 #map {
+    position: relative;
+    z-index: 0;
+    isolation: isolate;
     flex: 1;
     width: 100%;
     min-height: 410px;
@@ -709,7 +702,7 @@
     flex-wrap: wrap;
 }
 
-.map-bar span {
+.map-bar > span {
     font-family: var(--font-mono);
     font-size: 12px;
     color: var(--ink-600);
@@ -729,8 +722,14 @@
     transition: background 0.18s ease;
 }
 
+.map-action span {
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+}
+
 .map-action:hover {
-    background: var(--jade-600);
+    background: var(--brand-700);
 }
 
 /* Footer */
@@ -859,5 +858,13 @@
 
     .hero-subcards {
         grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .hero-frame {
+        min-height: 470px;
+        background-size: auto, auto 100%, auto;
+        background-position: 0 0, center bottom, 0 0;
     }
 }

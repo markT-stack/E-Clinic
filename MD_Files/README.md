@@ -56,6 +56,48 @@ Signup collects the student's name and academic details from predefined program,
 - New installations get the student name, year-level, and shift fields from `api/create_tables.sql`.
 - For an existing `eclinic` database, back it up and import `api/migrate_student_signup_fields.sql` once through phpMyAdmin. If the `students` table does not have a `section` column, also import `api/migrate_student_section.sql`; this repair migration is safe to re-import. Existing student accounts do not need to be recreated.
 
+### Appointment reminders
+
+The hourly reminder job emails students with an approved appointment that is still in the future. A reminder is sent when the appointment is today, or when it is tomorrow and the local time is at or after `REMINDER_SEND_HOUR`. Each appointment schedule (appointment ID, date, and time) is deduplicated; rescheduling creates a new reminder schedule. Appointments two or more days away are not eligible. Missing or invalid student email addresses are marked as skipped without retrying. Failed sends are retried up to the configured attempt limit.
+
+The job uses the `Asia/Manila` timezone and sets the MySQL session to UTC+08:00. It processes no more than 50 appointments per run by default. Reminder emails include the appointment date, time, service, available clinic hours/location, and a dashboard link; they do not include appointment concerns or health information.
+
+Configuration is read from environment variables first, then the optional ignored local file `config/reminders.php`. Copy `config/reminders.example.php` to that local filename for XAMPP. Defaults:
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| `REMINDER_SEND_HOUR` | `17` | Local 24-hour time after which tomorrow's appointments become eligible. |
+| `REMINDER_BATCH_LIMIT` | `50` | Maximum appointments processed in one run. |
+| `REMINDER_MAX_ATTEMPTS` | `3` | Maximum send attempts for one schedule, including the first attempt. |
+| `APP_BASE_URL` | `http://localhost/CTU-E-Clinic-System` | Base URL used to build the `/login.html` dashboard link. Set this to the deployed app URL in production. |
+| `REMINDER_CRON_TOKEN` | unset | Required only for the HTTP endpoint. Without it, HTTP execution is disabled. Use a long random value. |
+
+For an existing database, back it up and import `api/migrate_appointment_reminders.sql` through phpMyAdmin. The migration starts with `USE eclinic;` and is safe to re-run. Fresh databases get the table from `api/create_tables.sql`.
+
+#### Windows XAMPP hourly task
+
+Configure Task Scheduler to run hourly, or create the task from Command Prompt with:
+
+```bat
+schtasks /Create /SC HOURLY /TN "CTU E-Clinic Reminders" /TR "\"C:\xampp\php\php.exe\" \"C:\xampp\htdocs\CTU-E-Clinic-System\api\send_reminders.php\""
+```
+
+Both paths are quoted for installations in directories containing spaces. Replace the project directory with the actual folder under `htdocs`. The scheduled task runs in CLI mode and does not need `REMINDER_CRON_TOKEN`.
+
+#### Railway or external scheduler
+
+Prefer a Railway Cron Job service scheduled hourly (`0 * * * *`) with start command `php api/send_reminders.php`. Configure the app's mail settings and `APP_BASE_URL` in the deployment environment.
+
+Alternatively, an external scheduler can call `/api/send_reminders.php` with the `X-Cron-Token` request header. Set `REMINDER_CRON_TOKEN` to a long random value in Railway variables. The endpoint never accepts the token in a URL and does not use a student session.
+
+Test without sending or writing reminder records:
+
+```sh
+php api/send_reminders.php --dry-run --now="2026-12-07 17:00"
+```
+
+The CLI prints eligible schedules and a one-line count summary. Real runs serialize through a MySQL advisory lock; clinic staff can see sent, failed, and no-email statuses in the appointments table. Respect the sending provider's current account-level quotas; the 50-per-run cap does not replace those limits.
+
 ## 📋 Features
 
 ### For Administrators and Nurses
