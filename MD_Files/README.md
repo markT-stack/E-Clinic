@@ -114,6 +114,10 @@ CTU-E-Clinic/
 ✓ Input validation  
 ✓ CSRF protection ready  
 
+## Railway deployment
+
+For a production Docker deployment on Railway, follow [RAILWAY_DEPLOYMENT.md](./RAILWAY_DEPLOYMENT.md). It includes MySQL variables, schema setup, SMTP configuration, provider keys, health checks, and troubleshooting.
+
 ## 🎨 Technology Stack
 
 - **Frontend**: HTML5, CSS3, JavaScript (ES6+)
