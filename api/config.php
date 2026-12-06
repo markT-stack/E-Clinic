@@ -1,15 +1,18 @@
 <?php
-$isHttps = !empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off';
+$forwardedProto = strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''));
+$isHttps = (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off')
+    || str_starts_with($forwardedProto, 'https');
 
 ini_set('session.cookie_secure',   $isHttps ? '1' : '0');
 ini_set('session.cookie_httponly', '1');
 ini_set('session.cookie_samesite', 'Lax');
 
-$host = 'localhost';
-$port = 3306;
-$db   = 'eclinic';
-$user = 'root';
-$pass = '';
+$host = getenv('DB_HOST') ?: 'localhost';
+$port = (int) (getenv('DB_PORT') ?: 3306);
+$db   = getenv('DB_NAME') ?: 'eclinic';
+$user = getenv('DB_USER') ?: 'root';
+$pass = getenv('DB_PASSWORD');
+$pass = $pass === false ? '' : $pass;
 
 try {
     $pdo = new PDO(

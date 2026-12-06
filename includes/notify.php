@@ -5,35 +5,39 @@ require_once __DIR__ . '/../api/SMTP.php';
 
 function createClinicMailer(): \PHPMailer\PHPMailer\PHPMailer
 {
-    // Load local SMTP credentials and configure the shared PHPMailer client.
+    $config = [];
     $configPath = __DIR__ . '/../config/mail.php';
-    if (!is_file($configPath)) {
-        throw new RuntimeException('Mail configuration is missing.');
+    if (is_file($configPath)) {
+        $fileConfig = require $configPath;
+        if (is_array($fileConfig)) {
+            $config = $fileConfig;
+        }
     }
 
-    $config = require $configPath;
-    if (!is_array($config)) {
-        throw new RuntimeException('Mail configuration must return an array.');
-    }
-    if (($config['username'] ?? '') === 'your-address@gmail.com'
-        || ($config['password'] ?? '') === 'your-google-app-password'
-        || !filter_var($config['from_email'] ?? '', FILTER_VALIDATE_EMAIL)) {
-        throw new RuntimeException('Replace the SMTP placeholders in config/mail.php before sending email.');
+    $host = getenv('SMTP_HOST') ?: ($config['host'] ?? '');
+    $username = getenv('SMTP_USERNAME') ?: ($config['username'] ?? '');
+    $password = getenv('SMTP_PASSWORD') ?: ($config['password'] ?? '');
+    $port = (int) (getenv('SMTP_PORT') ?: ($config['port'] ?? 587));
+    $fromEmail = getenv('SMTP_FROM_EMAIL') ?: ($config['from_email'] ?? '');
+    $fromName = getenv('SMTP_FROM_NAME') ?: ($config['from_name'] ?? 'CTU E-Clinic');
+
+    if ($username === '' || $password === ''
+        || $username === 'your-address@gmail.com'
+        || $password === 'your-google-app-password'
+        || !filter_var($fromEmail, FILTER_VALIDATE_EMAIL)) {
+        throw new RuntimeException('SMTP credentials are missing or incomplete.');
     }
 
     $mailer = new \PHPMailer\PHPMailer\PHPMailer(true);
     $mailer->isSMTP();
-    $mailer->Host = (string) ($config['host'] ?? '');
+    $mailer->Host = $host !== '' ? $host : 'smtp.gmail.com';
     $mailer->SMTPAuth = true;
-    $mailer->Username = (string) ($config['username'] ?? '');
-    $mailer->Password = (string) ($config['password'] ?? '');
+    $mailer->Username = $username;
+    $mailer->Password = $password;
     $mailer->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
-    $mailer->Port = (int) ($config['port'] ?? 587);
+    $mailer->Port = $port > 0 ? $port : 587;
     $mailer->CharSet = 'UTF-8';
-    $mailer->setFrom(
-        (string) ($config['from_email'] ?? ''),
-        (string) ($config['from_name'] ?? 'CTU E-Clinic')
-    );
+    $mailer->setFrom($fromEmail, $fromName);
 
     return $mailer;
 }
