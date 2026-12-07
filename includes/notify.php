@@ -37,6 +37,9 @@ function createClinicMailer(): \PHPMailer\PHPMailer\PHPMailer
     $mailer->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
     $mailer->Port = $port > 0 ? $port : 587;
     $mailer->CharSet = 'UTF-8';
+    // Fail fast: a blocked SMTP port must not hold the request (and Apache worker) for minutes.
+    $mailer->Timeout = 8;
+    $mailer->SMTPKeepAlive = false;
     $mailer->setFrom($fromEmail, $fromName);
 
     return $mailer;
