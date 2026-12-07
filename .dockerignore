@@ -1,0 +1,8 @@
+.git
+.env
+.env.*
+*.pem
+api/secret.php
+api/secrets.php
+config/mail.php
+config/reminders.php

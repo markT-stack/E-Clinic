@@ -160,6 +160,18 @@ CTU-E-Clinic/
 
 For a production Docker deployment on Railway, follow [RAILWAY_DEPLOYMENT.md](./RAILWAY_DEPLOYMENT.md). It includes MySQL variables, schema setup, SMTP configuration, provider keys, health checks, and troubleshooting.
 
+## Render and Filess.io demo deployment
+
+The app can run as a Docker web service on Render and connect to a free shared MySQL database on Filess.io. The free Filess plan currently lists two databases with 10 MB each and five simultaneous connections per database; Filess requires SSL. This is suitable only for a small demo with fictional records. The repository root contains the required `Dockerfile`; it installs PHP's PDO MySQL, cURL, and mbstring extensions and listens on Render's port 10000.
+
+1. Create a shared MySQL 8 database on Filess.io. Record the assigned hostname, port, database name, username, and password. Check the Filess connection details for the CA certificate or the exact TLS instructions.
+2. Connect with a MySQL client using Filess's TLS settings, select the created database, and import `api/create_tables.sql`. If the account cannot create databases, omit the script's initial `CREATE DATABASE` and `USE eclinic` statements. The schema seeds a default admin and sample students; keep these fictional and change the admin credentials before sharing the demo.
+3. In Render, create a Web Service from this repository and branch, select Docker, and set `/login.html` as the health check path. No custom build or start command is required.
+4. In the Render service's Environment settings, set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` from Filess. If Filess provides a CA certificate, add it as a Render Secret File (for example `db-ca.pem`) and set `DB_SSL_CA=/etc/secrets/db-ca.pem`. The PDO connection verifies the database certificate when this setting is present; do not disable TLS if Filess requires it.
+5. After the first deployment, set `APP_BASE_URL` to the Render service URL. Add SMTP and chatbot provider variables only if those features are needed.
+
+PEM certificates and local secret files are excluded from the Docker build context. Never commit database credentials or use real student or health data in a demo. Filess free databases are small and limited to five simultaneous connections; Render's free web service spins down when idle. Reminder emails need a separate scheduled job and are not required to deploy the web app.
+
 ## 🎨 Technology Stack
 
 - **Frontend**: HTML5, CSS3, JavaScript (ES6+)
