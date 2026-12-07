@@ -51,9 +51,36 @@ if (!isClinicStaffRole($role)) {
     exit;
 }
 
+if ($method === 'DELETE') {
+    $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
+    if ($id === false || $id === null || $id < 1) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Valid service ID is required']);
+        exit;
+    }
+
+    try {
+        $stmt = $pdo->prepare('DELETE FROM clinic_services WHERE id = ?');
+        $stmt->execute([$id]);
+        if ($stmt->rowCount() === 0) {
+            http_response_code(404);
+            echo json_encode(['error' => 'Service not found']);
+            exit;
+        }
+    } catch (PDOException $error) {
+        error_log('Clinic service deletion failed: ' . $error->getMessage());
+        http_response_code(500);
+        echo json_encode(['error' => 'Unable to delete clinic service']);
+        exit;
+    }
+
+    echo json_encode(['success' => true]);
+    exit;
+}
+
 if (!in_array($method, ['POST', 'PUT'], true)) {
     http_response_code(405);
-    header('Allow: GET, POST, PUT');
+    header('Allow: GET, POST, PUT, DELETE');
     echo json_encode(['error' => 'Method not allowed']);
     exit;
 }

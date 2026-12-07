@@ -1200,7 +1200,12 @@ function renderClinicServicesTable() {
         publishButton.className = 'edit';
         publishButton.textContent = Number(service.is_published) === 1 ? 'Unpublish' : 'Publish';
         publishButton.addEventListener('click', () => setClinicServicePublished(service.id, Number(service.is_published) !== 1));
-        actions.append(editButton, document.createTextNode(' '), publishButton);
+        const deleteButton = document.createElement('button');
+        deleteButton.type = 'button';
+        deleteButton.className = 'delete';
+        deleteButton.textContent = 'Delete';
+        deleteButton.addEventListener('click', () => deleteClinicService(service.id));
+        actions.append(editButton, document.createTextNode(' '), publishButton, document.createTextNode(' '), deleteButton);
     });
 }
 
@@ -1304,6 +1309,28 @@ async function setClinicServicePublished(id, isPublished) {
         if (!response.ok || !result.success) throw new Error(result.error || 'Unable to update service.');
         await loadServices();
         showSuccess(isPublished ? 'Service published.' : 'Service unpublished.');
+    } catch (error) {
+        showError(error.message);
+    }
+}
+
+async function deleteClinicService(id) {
+    const service = clinicServices.find(item => Number(item.id) === Number(id));
+    if (!service) return;
+    if (!confirm(`Delete "${service.name}"? This cannot be undone. Existing appointment records will be kept, but will no longer be linked to this service.`)) return;
+
+    try {
+        const response = await fetch(`api/clinic_services.php?id=${encodeURIComponent(id)}`, {
+            method: 'DELETE',
+            credentials: 'same-origin'
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.error || 'Unable to delete service.');
+        if (Number(document.getElementById('clinicServiceId').value) === Number(id)) {
+            clearClinicServiceForm();
+        }
+        await loadServices();
+        showSuccess('Service deleted.');
     } catch (error) {
         showError(error.message);
     }
